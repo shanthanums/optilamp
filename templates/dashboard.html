@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Study Monitor - IoT Workspace Dashboard</title>
+  <!-- Tailwind CSS CDN with forms & container queries -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Google Font: Inter -->
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              cream: '#F9F8F5',
+              surface: '#FFFFFF',
+              border: '#E8E5DF',
+              dark: '#141413',
+              charcoal: '#22201D',
+              muted: '#7A7670',
+              accent: '#E59819',
+              emerald: '#10B981',
+              sage: '#EBF4EE',
+              sageText: '#1E6847'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom Layout Styles -->
+  <style data-purpose="layout-grid">
+    body {
+      background-color: #F9F8F5;
+      font-family: 'Inter', sans-serif;
+      color: #22201D;
+      background-image:
+        linear-gradient(to right, rgba(232, 229, 223, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(232, 229, 223, 0.45) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .dark body {
+      background-color: #0E0E10;
+      color: #F2F1EC;
+      background-image:
+        linear-gradient(to right, rgba(42, 42, 46, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(42, 42, 46, 0.45) 1px, transparent 1px);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #D8D4CC;
+      border-radius: 9999px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+  <style data-purpose="slider-customization">
+    /* ═══════════════════════════════════════════════════════════════════════
+       PREMIUM RANGE SLIDER SYSTEM (Visible Track Line & Tactile Sliding Dot)
+       ═══════════════════════════════════════════════════════════════════════ */
+    :root {
+      --slider-track-empty: #E6E2D8;
+      --slider-track-empty-dark: #2B2A30;
+      --thumb-accent: #E59819;
+      --thumb-glow: rgba(229, 152, 25, 0.28);
+    }
+
+    .dark {
+      --slider-track-empty: #2B2A30;
+    }
+
+    /* Base Slider Input (Guarantees visible track line everywhere) */
+    input[type="range"] {
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+      width: 100%;
+      height: 8px !important;
+      border-radius: 9999px !important;
+      background: var(--slider-track-empty);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+      outline: none;
+      cursor: pointer;
+      margin: 6px 0;
+      transition: background 0.12s ease, box-shadow 0.12s ease;
+      vertical-align: middle;
+      border: none !important;
+      padding: 0 !important;
+    }
+
+    .dark input[type="range"] {
+      background: var(--slider-track-empty-dark);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    /* WebKit & Blink Thumb (The tactile sliding dot) */
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      width: 22px !important;
+      height: 22px !important;
+      border-radius: 50% !important;
+      background: #FFFFFF !important;
+      border: 3.5px solid var(--thumb-accent, #E59819) !important;
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.20),
+        0 0 0 1px rgba(0, 0, 0, 0.05),
+        0 0 0 3px var(--thumb-glow, rgba(229, 152, 25, 0.25)) !important;
+      cursor: pointer !important;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.15s ease,
+                  border-color 0.15s ease !important;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18) !important;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.22),
+        0 0 0 1px rgba(0, 0, 0, 0.06),
+        0 0 0 6px var(--thumb-glow, rgba(229, 152, 25, 0.35)) !important;
+    }
+
+    input[type="range"]:active::-webkit-slider-thumb,
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.28) !important;
+      cursor: grabbing !important;
+      box-shadow:
+        0 5px 14px rgba(0, 0, 0, 0.28),
+        0 0 0 1px rgba(0, 0, 0, 0.06),
+        0 0 0 8px var(--thumb-glow, rgba(229, 152, 25, 0.45)) !important;
+    }
+
+    /* Firefox Thumb */
+    input[type="range"]::-moz-range-thumb {
+      width: 22px !important;
+      height: 22px !important;
+      border-radius: 50% !important;
+      background: #FFFFFF !important;
+      border: 3.5px solid var(--thumb-accent, #E59819) !important;
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.20),
+        0 0 0 1px rgba(0, 0, 0, 0.05),
+        0 0 0 3px var(--thumb-glow, rgba(229, 152, 25, 0.25)) !important;
+      cursor: pointer !important;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.15s ease,
+                  border-color 0.15s ease !important;
+    }
+
+    input[type="range"]::-moz-range-thumb:hover {
+      transform: scale(1.18) !important;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.22),
+        0 0 0 6px var(--thumb-glow, rgba(229, 152, 25, 0.35)) !important;
+    }
+
+    input[type="range"]:active::-moz-range-thumb {
+      transform: scale(1.28) !important;
+      cursor: grabbing !important;
+      box-shadow:
+        0 5px 14px rgba(0, 0, 0, 0.28),
+        0 0 0 8px var(--thumb-glow, rgba(229, 152, 25, 0.45)) !important;
+    }
+
+    /* Component-Specific Dot Accents & Glow */
+    #sim-dist {
+      --thumb-accent: #10B981;
+      --thumb-glow: rgba(16, 185, 129, 0.30);
+    }
+    #sim-ldr {
+      --thumb-accent: #F59E0B;
+      --thumb-glow: rgba(245, 158, 11, 0.30);
+    }
+    #thresh-range {
+      --thumb-accent: #E59819;
+      --thumb-glow: rgba(229, 152, 25, 0.30);
+    }
+    #brightness-range,
+    #lamp-page-slider {
+      --thumb-accent: #F59E0B;
+      --thumb-glow: rgba(245, 158, 11, 0.30);
+    }
+    #colortemp-range,
+    #lamp-page-temp {
+      --thumb-accent: #E59819;
+      --thumb-glow: rgba(229, 152, 25, 0.30);
+    }
+
+    /* Color Temperature Spectrum Track Styling */
+    .color-temp-spectrum-track {
+      height: 10px !important;
+      border-radius: 9999px !important;
+      background: linear-gradient(to right, #FF7800 0%, #FFA733 22%, #FFF2DF 48%, #BCE0FF 76%, #4A9EFF 100%) !important;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08) !important;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .color-temp-spectrum-track input[type="range"] {
+      background: transparent !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col antialiased text-[#22201D] selection:bg-[#F2E5D0] selection:text-[#141413]">
+  <div class="flex-1 flex w-full">
+    <!-- BEGIN: SidebarNavigation -->
+    <aside
+      class="w-64 bg-[#FBF9F5] dark:bg-[#141417] border-r border-[#E8E5DF] dark:border-[#2A2A2E] flex flex-col justify-between shrink-0 sticky top-0 h-screen z-20">
+      <div class="p-5 flex flex-col">
+        <!-- Brand Logo & Meta -->
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-9 h-9 rounded-xl bg-[#141413] flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-linecap="round"
+              stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+              <path
+                d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5">
+              </path>
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <h1 class="font-bold text-sm tracking-tight text-[#141413] dark:text-[#F2F1EC]">Study Monitor</h1>
+            <span class="text-[11px] text-[#7A7670] dark:text-[#9E9A92] tracking-tight">ESP32-CAM IoT System</span>
+          </div>
+        </div>
+
+        <!-- Role Badge Indicator -->
+        <div class="mb-6">
+          <div id="rolePill"
+            class="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#EFECE6] dark:bg-[#222026] text-xs font-medium text-[#4A4742] dark:text-[#C5C2BA] border border-[#E3DFD7] dark:border-[#333138]">
+            <svg class="w-3.5 h-3.5 text-[#6B665F]" fill="none" stroke="currentColor" stroke-width="2"
+              viewBox="0 0 24 24">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+            <span id="rolePillText">Student Workstation</span>
+          </div>
+        </div>
+
+        <!-- Navigation Links Group -->
+        <nav class="space-y-6">
+          <!-- MY STUDY SECTION -->
+          <div id="userNav">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#9E9A92] px-2 block mb-2">My Study</span>
+            <ul class="space-y-1">
+              <li>
+                <a class="nav-btn flex items-center gap-3 px-3 py-2 rounded-xl bg-[#141413] text-white text-xs font-medium shadow-sm transition-all group"
+                  href="#" data-target="user-overview">
+                  <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <rect height="9" rx="1" width="7" x="3" y="3"></rect>
+                    <rect height="5" rx="1" width="7" x="14" y="3"></rect>
+                    <rect height="9" rx="1" width="7" x="14" y="12"></rect>
+                    <rect height="5" rx="1" width="7" x="3" y="16"></rect>
+                  </svg>
+                  <span class="flex-1">Dashboard</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-btn flex items-center gap-3 px-3 py-2 rounded-xl text-[#5E5A54] dark:text-[#B5B1A8] hover:text-[#141413] dark:hover:text-white hover:bg-[#EFECE6]/70 dark:hover:bg-[#222026] text-xs font-medium transition-colors"
+                  href="#" data-target="user-live">
+                  <svg class="w-4 h-4 text-[#8C877F]" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>Live View</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-btn flex items-center gap-3 px-3 py-2 rounded-xl text-[#5E5A54] dark:text-[#B5B1A8] hover:text-[#141413] dark:hover:text-white hover:bg-[#EFECE6]/70 dark:hover:bg-[#222026] text-xs font-medium transition-colors"
+                  href="#" data-target="user-lamp">
+                  <svg class="w-4 h-4 text-[#8C877F]" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path d="M12 2v8"></path>
+                    <path d="m4.93 10.93 1.41 1.41"></path>
+                    <path d="M2 18h2"></path>
+                    <path d="M20 18h2"></path>
+                    <path d="m19.07 10.93-1.41 1.41"></path>
+                    <path d="M22 22H2"></path>
+                    <path d="m8 22 4-10 4 10"></path>
+                  </svg>
+                  <span>Lamp Control</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-btn flex items-center gap-3 px-3 py-2 rounded-xl text-[#5E5A54] dark:text-[#B5B1A8] hover:text-[#141413] dark:hover:text-white hover:bg-[#EFECE6]/70 dark:hover:bg-[#222026] text-xs font-medium transition-colors"
+                  href="#" data-target="user-analytics">
+                  <svg class="w-4 h-4 text-[#8C877F]" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path d="M3 3v18h18"></path>
+                    <path d="m19 9-5 5-4-4-3 3"></path>
+                  </svg>
+                  <span>Analytics</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-btn flex items-center gap-3 px-3 py-2 rounded-xl text-[#5E5A54] dark:text-[#B5B1A8] hover:text-[#141413] dark:hover:text-white hover:bg-[#EFECE6]/70 dark:hover:bg-[#222026] text-xs font-medium transition-colors"
+                  href="#" data-target="user-history">
+                  <svg class="w-4 h-4 text-[#8C877F]" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                    <path d="M12 7v5l4 2"></path>
+                  </svg>
+                  <span>Session History</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-btn flex items-center justify-between px-3 py-2 rounded-xl text-[#5E5A54] dark:text-[#B5B1A8] hover:text-[#141413] dark:hover:text-white hover:bg-[#EFECE6]/70 dark:hover:bg-[#222026] text-xs font-medium transition-colors"
+                  href="#" data-target="user-alerts">
+                  <div class="flex items-center gap-3">
+                    <svg class="w-4 h-4 text-[#8C877F]" fill="none" stroke="currentColor" stroke-width="2"
+                      viewBox="0 0 24 24">
+                      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+                    </svg>
+                    <span>Alerts</span>
+                  </div>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500 text-white rounded-full"
+                    id="navUserAlertCount">4</span>
+                </a>
+              </li>
+
+            </ul>
+          </div>
+
+          <!-- ADMIN NAV (shown when logged in as admin) -->
+          <div id="adminNav" style="display:none">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#9E9A92] px-2 block mb-2">System
+              Admin</span>
+            <ul class="space-y-1">
+              <li>
+                <a class="nav-btn flex items-center gap-3 px-3 py-2 rounded-xl bg-[#141413] text-white text-xs font-medium shadow-sm transition-all group"
+                  href="#" data-target="admin-overview">
+                  <i class="fa-solid fa-chart-pie text-amber-400"></i>
+                  <span class="flex-1">System Overview</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-btn flex items-center justify-between px-3 py-2 rounded-xl text-[#5E5A54] dark:text-[#B5B1A8] hover:text-[#141413] dark:hover:text-white hover:bg-[#EFECE6]/70 text-xs font-medium transition-colors"
+                  href="#" data-target="admin-users">
+                  <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-users text-[#8C877F]"></i>
+                    <span>All Users</span>
+                  </div>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-emerald-600 text-white rounded-full">4</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-btn flex items-center gap-3 px-3 py-2 rounded-xl text-[#5E5A54] dark:text-[#B5B1A8] hover:text-[#141413] dark:hover:text-white hover:bg-[#EFECE6]/70 text-xs font-medium transition-colors"
+                  href="#" data-target="admin-devices">
+                  <i class="fa-solid fa-microchip text-[#8C877F]"></i>
+                  <span>Device Fleet</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- ACCOUNT SECTION -->
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#9E9A92] px-2 block mb-2">Account</span>
+            <ul class="space-y-1">
+              <li>
+                <a class="nav-btn flex items-center gap-3 px-3 py-2 rounded-xl text-[#5E5A54] dark:text-[#B5B1A8] hover:text-[#141413] dark:hover:text-white hover:bg-[#EFECE6]/70 dark:hover:bg-[#222026] text-xs font-medium transition-colors"
+                  href="#" data-target="user-settings">
+                  <svg class="w-4 h-4 text-[#8C877F]" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path
+                      d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z">
+                    </path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>Settings</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Bottom Status & User Badge -->
+      <div class="p-4 border-t border-[#E8E5DF] dark:border-[#2A2A2E] space-y-3">
+        <!-- Hardware Info Card -->
+        <div class="bg-white dark:bg-[#1C1C20] rounded-xl p-3 border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="text-xs font-semibold text-[#141413] dark:text-white" id="sb-device-name">ESP32-CAM</span>
+            </div>
+            <span id="device-status-badge"
+              class="px-2 py-0.5 text-[10px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 rounded-full border border-emerald-200 dark:border-emerald-800">Online</span>
+          </div>
+          <div class="text-[10px] text-[#7A7670] dark:text-[#9E9A92] space-y-0.5 font-mono">
+            <div id="sb-ip-val">IP: 192.168.1.120</div>
+            <div class="flex justify-between">
+              <span id="sb-fw-val">FW: v2.1.4-IoT</span>
+              <span id="sb-up-val">Up: 2h 15m</span>
+            </div>
+          </div>
+        </div>
+        <!-- User Profile Pill -->
+        <div
+          class="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-[#1C1C20] border border-[#E8E5DF] dark:border-[#2A2A2E]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-[#141413] text-white font-bold text-xs flex items-center justify-center"
+              id="sbAvatar">
+              U1
+            </div>
+            <div class="leading-none">
+              <p class="text-xs font-semibold text-[#141413] dark:text-white" id="sbUserName">User 1</p>
+              <span class="text-[10px] text-[#8C877F]" id="sbUserRole">Student</span>
+            </div>
+          </div>
+          <a href="/logout"
+            class="p-1.5 text-[#8C877F] hover:text-[#141413] dark:hover:text-white hover:bg-[#F2EFE9] dark:hover:bg-[#28282D] rounded-lg transition-colors"
+            title="Logout">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" x2="9" y1="12" y2="12"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </aside>
+    <!-- END: SidebarNavigation -->
+
+    <!-- BEGIN: MainContent -->
+    <main class="flex-1 flex flex-col min-w-0">
+      <!-- BEGIN: TopBar -->
+      <header
+        class="h-16 px-8 flex items-center justify-between border-b border-[#E8E5DF] dark:border-[#2A2A2E] bg-[#FBF9F5]/80 dark:bg-[#141417]/80 backdrop-blur-md sticky top-0 z-10">
+        <div class="flex items-center gap-3">
+          <h2 class="text-lg font-bold text-[#141413] dark:text-white tracking-tight" id="topbarTitle">My Dashboard</h2>
+          <span
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            LIVE
+          </span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="text-xs font-medium text-[#7A7670] dark:text-[#9E9A92] hidden md:inline-block">
+            Today • <span class="font-semibold text-[#22201D] dark:text-white" id="current-clock">10:45 AM</span>
+          </span>
+          <div class="flex items-center gap-1.5 border-l border-[#E8E5DF] dark:border-[#2A2A2E] pl-4">
+            <!-- Admin Badge (when logged in as Admin) -->
+            <div id="adminBadge" style="display:none"
+              class="px-2.5 py-1 rounded-full bg-amber-500 text-black text-xs font-bold items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-user-shield"></i> Admin Mode
+            </div>
+            <!-- Theme Toggle Button -->
+            <button
+              class="p-2 rounded-xl text-[#7A7670] hover:text-[#141413] dark:text-[#9E9A92] dark:hover:text-white hover:bg-white dark:hover:bg-[#222026] transition-colors border border-transparent hover:border-[#E8E5DF]"
+              id="theme-btn" title="Toggle Light/Dark Theme">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              </svg>
+            </button>
+            <!-- Refresh Button -->
+            <button
+              class="p-2 rounded-xl text-[#7A7670] hover:text-[#141413] dark:text-[#9E9A92] dark:hover:text-white hover:bg-white dark:hover:bg-[#222026] transition-colors border border-transparent hover:border-[#E8E5DF]"
+              id="refresh-data-btn" title="Refresh IoT Telemetry">
+              <svg class="w-4 h-4 transition-transform active:rotate-180 duration-300" fill="none"
+                stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M3 21v-5h5"></path>
+              </svg>
+            </button>
+          </div>
+          <!-- User Chip Quick Action -->
+          <div
+            class="flex items-center gap-2 bg-white dark:bg-[#1C1C20] px-2.5 py-1.5 rounded-xl border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-2xs">
+            <div class="w-6 h-6 rounded-md bg-[#141413] text-white text-[11px] font-bold flex items-center justify-center"
+              id="tbAvatar">
+              U1
+            </div>
+            <div class="leading-none pr-1">
+              <span class="text-xs font-semibold text-[#141413] dark:text-white block" id="tbUserName">User 1</span>
+              <span class="text-[9px] text-[#7A7670]" id="tbUserRole">Active</span>
+            </div>
+          </div>
+        </div>
+      </header>
+      <!-- END: TopBar -->
+
+      <!-- Scrollable Dashboard Content Area -->
+      <div class="p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- STUDENT WORKSTATION VIEW -->
+        <div id="userSections">
+          <!-- BEGIN: HeroBanner -->
+          <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6"
+            data-purpose="hero-banner">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight text-[#141413] dark:text-white flex items-center gap-2"
+                id="welcome-user-name">
+                Welcome, User 1 <span class="text-2xl animate-bounce">👋</span>
+              </h1>
+              <p class="text-xs text-[#7A7670] dark:text-[#9E9A92] mt-1">
+                Your personal study monitoring dashboard — Monitor posture, focus, and study environment in real-time.
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div
+                class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-medium shadow-xs">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                Session Active
+              </div>
+              <div
+                class="px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1C1C20] text-[#22201D] dark:text-white border border-[#E8E5DF] dark:border-[#2A2A2E] text-xs font-semibold"
+                id="session-time-hero">
+                ⏱ 1h 45m
+              </div>
+            </div>
+          </section>
+
+          <!-- BEGIN: KeyMetricsOverview -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" data-purpose="metrics-row">
+            <!-- Distance Card -->
+            <div
+              class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-xs flex flex-col justify-between hover:border-[#D4CEBF] transition-colors">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-medium text-[#7A7670] dark:text-[#9E9A92]">Distance</span>
+                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path
+                      d="M21.3 8.7 8.7 21.3c-1 1-2.5 1-3.4 0l-2.6-2.6c-1-1-1-2.5 0-3.4L15.3 2.7c1-1 2.5-1 3.4 0l2.6 2.6c1 1 1 2.5 0 3.4Z">
+                    </path>
+                    <path d="m14.5 3.5 2 2"></path>
+                    <path d="m11.5 6.5 2 2"></path>
+                    <path d="m8.5 9.5 2 2"></path>
+                    <path d="m5.5 12.5 2 2"></path>
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-baseline gap-1 mb-3">
+                  <span class="text-3xl font-bold tracking-tight text-[#141413] dark:text-white"
+                    id="metric-distance">44</span>
+                  <span class="text-xs text-[#7A7670] font-medium">cm</span>
+                </div>
+                <span id="metric-distance-badge"
+                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  Good posture
+                </span>
+              </div>
+            </div>
+            <!-- Drowsiness Card -->
+            <div
+              class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-xs flex flex-col justify-between hover:border-[#D4CEBF] transition-colors">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-medium text-[#7A7670] dark:text-[#9E9A92]">Drowsiness</span>
+                <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="m2 2 20 20"></path>
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-baseline gap-1 mb-3">
+                  <span class="text-3xl font-bold tracking-tight text-[#141413] dark:text-white"
+                    id="metric-drowsiness">95</span>
+                  <span class="text-xs text-[#7A7670] font-medium">%</span>
+                </div>
+                <span id="metric-drowsiness-badge"
+                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  Alert
+                </span>
+              </div>
+            </div>
+            <!-- Ambient Light Card -->
+            <div
+              class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-xs flex flex-col justify-between hover:border-[#D4CEBF] transition-colors">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-medium text-[#7A7670] dark:text-[#9E9A92]">Ambient Light</span>
+                <div class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2"></path>
+                    <path d="M12 20v2"></path>
+                    <path d="m4.93 4.93 1.41 1.41"></path>
+                    <path d="m17.66 17.66 1.41 1.41"></path>
+                    <path d="M2 12h2"></path>
+                    <path d="M20 12h2"></path>
+                    <path d="m6.34 17.66-1.41 1.41"></path>
+                    <path d="m19.07 4.93-1.41 1.41"></path>
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-baseline gap-1 mb-3">
+                  <span class="text-3xl font-bold tracking-tight text-[#141413] dark:text-white"
+                    id="metric-lux">506</span>
+                  <span class="text-xs text-[#7A7670] font-medium">lux</span>
+                </div>
+                <span id="metric-lux-badge"
+                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  Comfortable
+                </span>
+              </div>
+            </div>
+            <!-- Focus Score Card -->
+            <div
+              class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-xs flex flex-col justify-between hover:border-[#D4CEBF] transition-colors">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-medium text-[#7A7670] dark:text-[#9E9A92]">Focus Score</span>
+                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path
+                      d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V17a1 1 0 0 1-2 0v-.07A6 6 0 0 1 6.07 12H6a1 1 0 0 1 0-2h.07A6 6 0 0 1 11 4.07V4a1 1 0 0 1 2 0v.07A6 6 0 0 1 17.93 10H18a1 1 0 0 1 0 2h-.07A6 6 0 0 1 13 16.93z">
+                    </path>
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-baseline gap-1 mb-3">
+                  <span class="text-3xl font-bold tracking-tight text-[#141413] dark:text-white"
+                    id="metric-focus">96</span>
+                  <span class="text-xs text-[#7A7670] font-medium">%</span>
+                </div>
+                <span id="metric-focus-badge"
+                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path d="m18 15-6-6-6 6"></path>
+                  </svg>
+                  Great
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- BEGIN: LiveMonitoringLayout -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6" data-purpose="live-monitoring-grid">
+            <!-- ESP32-CAM Live View Card (7 cols) -->
+            <div
+              class="lg:col-span-7 bg-white dark:bg-[#1A1A1E] rounded-2xl border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-xs p-5 flex flex-col justify-between">
+              <!-- Header -->
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-[#7A7670]" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path d="m22 8-6 4 6 4V8Z"></path>
+                    <rect height="12" rx="2" width="14" x="2" y="6"></rect>
+                  </svg>
+                  <h3 class="font-semibold text-sm text-[#141413] dark:text-white">ESP32-CAM Live View</h3>
+                </div>
+                <span
+                  class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  Streaming
+                </span>
+              </div>
+              <!-- Simulated Camera Feed Viewport -->
+              <div
+                class="relative w-full aspect-video bg-[#0E0E10] rounded-xl overflow-hidden flex items-center justify-center border border-stone-800 shadow-inner">
+                <!-- Subtle Grid lines overlay on camera -->
+                <div class="absolute inset-0 opacity-10 pointer-events-none"
+                  style="background-image: linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px); background-size: 40px 40px;">
+                </div>
+                <!-- Center Face Detection Bounding Box -->
+                <div
+                  class="relative w-48 h-56 rounded-xl border-2 border-amber-400/80 bg-amber-400/5 flex flex-col items-center justify-center p-4 text-center shadow-lg transition-all duration-500 hover:scale-105">
+                  <div
+                    class="w-10 h-10 rounded-full bg-stone-800/80 border border-amber-400/40 flex items-center justify-center mb-2.5 text-amber-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <circle cx="12" cy="8" r="4"></circle>
+                      <path d="M20 21a8 8 0 1 0-16 0"></path>
+                    </svg>
+                  </div>
+                  <p class="text-xs font-semibold text-white tracking-wide">OV2640 Camera Active</p>
+                  <p class="text-[10px] text-stone-400 mt-0.5">Face detection running</p>
+                  <!-- Corner indicators for tech feel -->
+                  <span class="absolute top-1 left-1 w-2 h-2 border-t-2 border-l-2 border-amber-300"></span>
+                  <span class="absolute top-1 right-1 w-2 h-2 border-t-2 border-r-2 border-amber-300"></span>
+                  <span class="absolute bottom-1 left-1 w-2 h-2 border-b-2 border-l-2 border-amber-300"></span>
+                  <span class="absolute bottom-1 right-1 w-2 h-2 border-b-2 border-r-2 border-amber-300"></span>
+                </div>
+                <!-- Top Left Camera Meta -->
+                <div class="absolute top-3 left-3 flex items-center gap-2">
+                  <span
+                    class="text-[10px] font-mono bg-black/60 backdrop-blur-md px-2 py-0.5 rounded text-white/80 border border-white/10">
+                    RES: 640x480 • 15 FPS
+                  </span>
+                </div>
+                <!-- Bottom Overlay Badges -->
+                <div class="absolute bottom-3 inset-x-3 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="px-2 py-1 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-medium text-emerald-400 border border-white/10 flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                      <span id="cam-face-status">Face Detected</span>
+                    </span>
+                    <span
+                      class="px-2 py-1 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-medium text-white/90 border border-white/10"
+                      id="cam-dist-text">
+                      📏 24 cm
+                    </span>
+                    <span
+                      class="px-2 py-1 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-medium text-white/90 border border-white/10"
+                      id="cam-blink-text">
+                      👁 10 blinks/min
+                    </span>
+                  </div>
+                  <span
+                    class="px-2 py-1 rounded-md bg-black/75 backdrop-blur-md text-[10px] font-mono text-amber-400/90 border border-white/10 hidden sm:inline-block">
+                    EAR: 0.32
+                  </span>
+                </div>
+              </div>
+              <!-- Bottom Sub-Metrics & Quick Controls -->
+              <div
+                class="mt-4 pt-4 border-t border-[#E8E5DF] dark:border-[#2A2A2E] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-8 w-full sm:w-auto justify-around sm:justify-start">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#7A7670] block">Posture
+                      Score</span>
+                    <span class="text-2xl font-bold text-amber-600" id="posture-score-val">58</span>
+                  </div>
+                  <div class="h-8 w-px bg-[#E8E5DF] dark:bg-[#2A2A2E]"></div>
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#7A7670] block">Session
+                      Time</span>
+                    <span class="text-2xl font-bold text-[#141413] dark:text-white" id="session-time-val">1h 45m</span>
+                  </div>
+                </div>
+                <!-- Stream Quick Actions -->
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                  <button
+                    class="px-3 py-1.5 rounded-xl border border-[#E8E5DF] dark:border-[#2A2A2E] hover:bg-[#F2EFE9] dark:hover:bg-[#222026] text-xs font-medium text-[#4A4742] dark:text-[#C5C2BA] transition-colors flex items-center gap-1.5 shadow-2xs"
+                    title="Take Snapshot">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z">
+                      </path>
+                      <circle cx="12" cy="13" r="3"></circle>
+                    </svg>
+                    Snapshot
+                  </button>
+                  <button
+                    class="px-3 py-1.5 rounded-xl border border-[#E8E5DF] dark:border-[#2A2A2E] hover:bg-[#F2EFE9] dark:hover:bg-[#222026] text-xs font-medium text-[#4A4742] dark:text-[#C5C2BA] transition-colors flex items-center gap-1.5 shadow-2xs"
+                    title="Record Clip">
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                    Record
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- Distance Live Graph Card (5 cols) -->
+            <div
+              class="lg:col-span-5 bg-white dark:bg-[#1A1A1E] rounded-2xl border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-xs p-5 flex flex-col justify-between">
+              <!-- Header -->
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-[#7A7670]" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                  </svg>
+                  <h3 class="font-semibold text-sm text-[#141413] dark:text-white">Distance (Live)</h3>
+                </div>
+                <span
+                  class="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  HC-SR04
+                </span>
+              </div>
+              <p class="text-[11px] text-[#7A7670] dark:text-[#9E9A92] mb-3">Real-time ultrasonic measurement • Optimal
+                range: 35-50 cm</p>
+
+              <!-- Vector Line Chart matching the screenshot contour -->
+              <div class="relative w-full h-52 flex items-center">
+                <svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 500 220">
+                  <defs>
+                    <!-- Soft Area Gradient Fill -->
+                    <linearGradient id="distanceGradient" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stop-color="#10B981" stop-opacity="0.3"></stop>
+                      <stop offset="100%" stop-color="#10B981" stop-opacity="0.0"></stop>
+                    </linearGradient>
+                    <!-- Warning Area Gradient Fill (< 25cm) -->
+                    <linearGradient id="distanceGradientWarning" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.35"></stop>
+                      <stop offset="100%" stop-color="#EF4444" stop-opacity="0.0"></stop>
+                    </linearGradient>
+                  </defs>
+                  <!-- Horizontal Reference Grid Lines -->
+                  <line stroke="#F0EFEA" stroke-width="1" x1="40" x2="490" y1="20" y2="20"></line>
+                  <text fill="#9E9A92" font-family="sans-serif" font-size="10" x="15" y="24">65</text>
+                  <line stroke="#F0EFEA" stroke-width="1" x1="40" x2="490" y1="55" y2="55"></line>
+                  <text fill="#9E9A92" font-family="sans-serif" font-size="10" x="15" y="59">55</text>
+                  <line stroke="#F0EFEA" stroke-width="1" x1="40" x2="490" y1="95" y2="95"></line>
+                  <text fill="#9E9A92" font-family="sans-serif" font-size="10" x="15" y="99">45</text>
+                  <line stroke="#F0EFEA" stroke-width="1" x1="40" x2="490" y1="135" y2="135"></line>
+                  <text fill="#9E9A92" font-family="sans-serif" font-size="10" x="15" y="139">35</text>
+                  <!-- Red Warning Threshold Line at 25cm (y=175) -->
+                  <line stroke="#E11D48" stroke-dasharray="4 4" stroke-opacity="0.5" stroke-width="1" x1="40" x2="490"
+                    y1="175" y2="175"></line>
+                  <text fill="#E11D48" font-family="sans-serif" font-size="10" font-weight="600" x="15"
+                    y="179">25</text>
+                  <line stroke="#E8E5DF" stroke-width="1" x1="40" x2="490" y1="200" y2="200"></line>
+                  <text fill="#9E9A92" font-family="sans-serif" font-size="10" x="15" y="204">20</text>
+                  <!-- Area Fill Path -->
+                  <path id="distance-area-path" d="M 40 100 
+                         C 60 40, 80 45, 95 65 
+                         C 110 85, 125 150, 140 145 
+                         C 155 140, 165 20, 180 25 
+                         C 195 30, 205 180, 220 185 
+                         C 235 190, 240 30, 255 25 
+                         C 270 20, 280 110, 295 105 
+                         C 310 100, 320 30, 335 35 
+                         C 350 40, 360 170, 375 170 
+                         C 390 170, 400 15, 415 15 
+                         C 430 15, 435 175, 450 170 
+                         C 465 165, 475 140, 490 135 
+                         L 490 200 L 40 200 Z" fill="url(#distanceGradient)"></path>
+                  <!-- Main Smooth Emerald Wave Stroke -->
+                  <path id="distance-line-path" d="M 40 100 
+                         C 60 40, 80 45, 95 65 
+                         C 110 85, 125 150, 140 145 
+                         C 155 140, 165 20, 180 25 
+                         C 195 30, 205 180, 220 185 
+                         C 235 190, 240 30, 255 25 
+                         C 270 20, 280 110, 295 105 
+                         C 310 100, 320 30, 335 35 
+                         C 350 40, 360 170, 375 170 
+                         C 390 170, 400 15, 415 15 
+                         C 430 15, 435 175, 450 170 
+                         C 465 165, 475 140, 490 135" fill="none" stroke="#059669" stroke-linecap="round"
+                    stroke-linejoin="round" stroke-width="2.5"></path>
+                  <!-- Live Tracking Dot and Pulse Halo at end of wave -->
+                  <circle id="distance-dot-halo" cx="490" cy="135" fill="none" stroke="#059669" stroke-width="1.5" r="9" opacity="0.5"></circle>
+                  <circle id="distance-dot" cx="490" cy="135" fill="#059669" r="5" stroke="#FFFFFF" stroke-width="2"></circle>
+                </svg>
+              </div>
+
+              <!-- Graph Legend & Stats -->
+              <div
+                class="flex items-center justify-between text-[11px] text-[#7A7670] dark:text-[#9E9A92] pt-2 border-t border-[#F0EFEA] dark:border-[#2A2A2E]">
+                <div class="flex items-center gap-3">
+                  <span class="flex items-center gap-1">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></span> Live Posture
+                  </span>
+                  <span class="flex items-center gap-1 text-rose-600">
+                    <span class="w-2.5 h-0.5 bg-rose-500 inline-block"></span> Min 25cm Threshold
+                  </span>
+                </div>
+                <span class="font-mono text-[10px]">Sample Rate: 100ms</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- BEGIN: ControlAndAlertsGrid -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6" data-purpose="lamp-and-alerts-grid">
+            <!-- Smart Lamp Control Card (6 cols) -->
+            <div
+              class="lg:col-span-6 bg-white dark:bg-[#1A1A1E] rounded-2xl border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-xs p-5 flex flex-col justify-between">
+              <div>
+                <!-- Card Header -->
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2"
+                      viewBox="0 0 24 24">
+                      <path d="M12 2v8"></path>
+                      <path d="m4.93 10.93 1.41 1.41"></path>
+                      <path d="M2 18h2"></path>
+                      <path d="M20 18h2"></path>
+                      <path d="m19.07 10.93-1.41 1.41"></path>
+                      <path d="M22 22H2"></path>
+                      <path d="m8 22 4-10 4 10"></path>
+                    </svg>
+                    <h3 class="font-semibold text-sm text-[#141413] dark:text-white">Smart Lamp</h3>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                      id="lamp-mode-label">
+                      AUTO
+                    </span>
+                    <button
+                      class="text-xs px-2.5 py-1 rounded-lg border border-[#E8E5DF] dark:border-[#2A2A2E] hover:bg-[#F2EFE9] dark:hover:bg-[#28282D] text-[#4A4742] dark:text-[#C5C2BA] transition-colors"
+                      id="toggle-lamp-mode">
+                      Switch to Manual
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Controls Sliders -->
+                <div class="space-y-5 my-2">
+                  <!-- Brightness Slider Control -->
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5 font-medium">
+                      <span class="text-[#7A7670] dark:text-[#9E9A92]">Brightness</span>
+                      <span class="text-base font-bold text-[#141413] dark:text-white"
+                        id="brightness-val-text">49%</span>
+                    </div>
+                    <div class="relative flex items-center">
+                      <input
+                        class="w-full h-2 rounded-lg cursor-pointer focus:outline-none"
+                        id="brightness-range" max="100" min="0" type="range" value="49"
+                        style="background: linear-gradient(to right, #F59E0B 0%, #D97706 49%, #E6E2D8 49%, #E6E2D8 100%);" />
+                    </div>
+                    <div class="flex justify-between text-[10px] text-[#9E9A92] mt-1 font-mono">
+                      <span>0% (Off)</span>
+                      <span>100% (Max)</span>
+                    </div>
+                  </div>
+
+                  <!-- Color Temperature Slider & Presets -->
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5 font-medium">
+                      <span class="text-[#7A7670] dark:text-[#9E9A92]">Color Temperature</span>
+                      <span class="text-xs font-bold text-amber-600" id="color-temp-val-text">4500K</span>
+                    </div>
+                    <div class="color-temp-spectrum-track relative mb-2">
+                      <input
+                        class="w-full cursor-pointer focus:outline-none"
+                        id="colortemp-range" max="6500" min="2700" step="100" type="range" value="4500" />
+                    </div>
+                    <!-- Preset Buttons -->
+                    <div class="grid grid-cols-3 gap-2 mt-2">
+                      <button
+                        class="preset-temp-btn px-2 py-1 rounded-lg border border-[#E8E5DF] dark:border-[#2A2A2E] text-[11px] font-medium text-[#4A4742] dark:text-[#C5C2BA] hover:bg-[#F5F2EB] dark:hover:bg-[#28282D] text-center"
+                        data-temp="2700">
+                        Warm 2700K
+                      </button>
+                      <button
+                        class="preset-temp-btn px-2 py-1 rounded-lg border border-amber-400 bg-amber-50 dark:bg-amber-950 text-[11px] font-medium text-amber-900 dark:text-amber-200 text-center"
+                        data-temp="4500">
+                        Natural 4500K
+                      </button>
+                      <button
+                        class="preset-temp-btn px-2 py-1 rounded-lg border border-[#E8E5DF] dark:border-[#2A2A2E] text-[11px] font-medium text-[#4A4742] dark:text-[#C5C2BA] hover:bg-[#F5F2EB] dark:hover:bg-[#28282D] text-center"
+                        data-temp="6500">
+                        Cool 6500K
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub Telemetry Footer -->
+              <div
+                class="mt-4 pt-3 border-t border-[#E8E5DF] dark:border-[#2A2A2E] flex items-center justify-between text-[11px] text-[#7A7670] dark:text-[#9E9A92]">
+                <span>Ambient: <strong class="text-[#141413] dark:text-white" id="footer-ambient-lux">506
+                    lux</strong></span>
+                <span>PWM: <strong class="text-[#141413] dark:text-white" id="footer-pwm-val">125 / 255</strong></span>
+                <span class="text-emerald-700 dark:text-emerald-400 font-medium">● Auto-adaptive</span>
+              </div>
+            </div>
+
+            <!-- Recent Alerts Card (6 cols) -->
+            <div
+              class="lg:col-span-6 bg-white dark:bg-[#1A1A1E] rounded-2xl border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-xs p-5 flex flex-col justify-between">
+              <div>
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2"
+                      viewBox="0 0 24 24">
+                      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+                    </svg>
+                    <h3 class="font-semibold text-sm text-[#141413] dark:text-white">Recent Alerts</h3>
+                  </div>
+                  <button class="text-xs font-semibold text-amber-700 hover:text-amber-800 transition-colors">
+                    View All (<span id="alert-count-header">4</span>)
+                  </button>
+                </div>
+                <!-- Alert Item List -->
+                <div class="space-y-2.5" id="alerts-container-list">
+                  <!-- Alert 1 (High Severity) -->
+                  <div class="p-2.5 rounded-xl bg-[#FFF8F8] border border-rose-200/80 flex items-start gap-3">
+                    <div class="w-2 h-2 rounded-full bg-rose-500 mt-1.5 shrink-0"></div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between">
+                        <p class="text-xs font-semibold text-rose-950">Drowsiness detected</p>
+                        <span class="text-[10px] font-mono text-rose-700">08:52:30</span>
+                      </div>
+                      <p class="text-[11px] text-rose-800/80 truncate">Eye closure duration &gt; 2.5s (EAR dropped to
+                        0.18)</p>
+                    </div>
+                    <span
+                      class="px-1.5 py-0.5 text-[9px] font-bold bg-rose-100 text-rose-700 rounded tracking-wider">HIGH</span>
+                  </div>
+                  <!-- Alert 2 (Medium Severity) -->
+                  <div class="p-2.5 rounded-xl bg-[#FFFBF0] border border-amber-200/80 flex items-start gap-3">
+                    <div class="w-2 h-2 rounded-full bg-amber-500 mt-1.5 shrink-0"></div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between">
+                        <p class="text-xs font-semibold text-amber-950">Posture too close</p>
+                        <span class="text-[10px] font-mono text-amber-800">08:35:00</span>
+                      </div>
+                      <p class="text-[11px] text-amber-800/80 truncate">Measured distance: 24 cm (&lt; 25 cm threshold)
+                      </p>
+                    </div>
+                    <span
+                      class="px-1.5 py-0.5 text-[9px] font-bold bg-amber-100 text-amber-800 rounded tracking-wider">MED</span>
+                  </div>
+                  <!-- Alert 3 (Info) -->
+                  <div class="p-2.5 rounded-xl bg-[#F0F7FF] border border-sky-200/80 flex items-start gap-3">
+                    <div class="w-2 h-2 rounded-full bg-sky-500 mt-1.5 shrink-0"></div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between">
+                        <p class="text-xs font-semibold text-sky-950">Ambient light changed</p>
+                        <span class="text-[10px] font-mono text-sky-800">08:18:40</span>
+                      </div>
+                      <p class="text-[11px] text-sky-800/80 truncate">Measured 240 lux, adjusted lamp to 65%</p>
+                    </div>
+                    <span
+                      class="px-1.5 py-0.5 text-[9px] font-bold bg-sky-100 text-sky-800 rounded tracking-wider">INFO</span>
+                  </div>
+                  <!-- Alert 4 (Normal/Restored) -->
+                  <div class="p-2.5 rounded-xl bg-[#F0FAF4] border border-emerald-200/80 flex items-start gap-3">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between">
+                        <p class="text-xs font-semibold text-emerald-950">Good study posture restored</p>
+                        <span class="text-[10px] font-mono text-emerald-800">08:10:12</span>
+                      </div>
+                      <p class="text-[11px] text-emerald-800/80 truncate">Maintained &gt; 40 cm for 20 minutes
+                        continuously</p>
+                    </div>
+                    <span
+                      class="px-1.5 py-0.5 text-[9px] font-bold bg-emerald-100 text-emerald-800 rounded tracking-wider">OK</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Clear Action Footer -->
+              <div
+                class="mt-3 pt-3 border-t border-[#E8E5DF] dark:border-[#2A2A2E] flex items-center justify-between">
+                <span class="text-[11px] text-[#7A7670] dark:text-[#9E9A92]">All alerts logged to local microSD</span>
+                <button
+                  class="text-[11px] font-medium text-[#7A7670] dark:text-[#9E9A92] hover:text-[#141413] dark:hover:text-white transition-colors">
+                  Mute Buzzer (15m)
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- BEGIN: SessionAnalytics -->
+          <section class="bg-white dark:bg-[#1A1A1E] rounded-2xl border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-xs p-6 mb-6"
+            data-purpose="session-analytics">
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E8E5DF] dark:border-[#2A2A2E] gap-3">
+              <div>
+                <h3 class="font-bold text-sm text-[#141413] dark:text-white">Study Session Analytics</h3>
+                <p class="text-xs text-[#7A7670] dark:text-[#9E9A92] mt-0.5">Aggregate breakdown of focus time, posture
+                  compliance, and fatigue</p>
+              </div>
+              <!-- Segmented Filter Tabs -->
+              <div
+                class="inline-flex p-1 bg-[#F2EFE9] dark:bg-[#25252A] rounded-xl text-xs font-medium text-[#5E5A54] dark:text-[#C5C2BA] self-start sm:self-auto">
+                <button
+                  class="px-3 py-1 bg-white dark:bg-[#141417] text-[#141413] dark:text-white rounded-lg shadow-2xs font-semibold">Today</button>
+                <button
+                  class="px-3 py-1 hover:text-[#141413] dark:hover:text-white rounded-lg transition-colors">7 Days</button>
+                <button
+                  class="px-3 py-1 hover:text-[#141413] dark:hover:text-white rounded-lg transition-colors">30 Days</button>
+              </div>
+            </div>
+            <!-- Quick Stats Row -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 py-5">
+              <div>
+                <span class="text-[11px] text-[#7A7670] dark:text-[#9E9A92] font-medium block">Total Study Time</span>
+                <p class="text-2xl font-bold text-[#141413] dark:text-white mt-1">1h 45m</p>
+                <span class="text-[10px] text-emerald-600 font-medium">↑ 22m vs yesterday</span>
+              </div>
+              <div>
+                <span class="text-[11px] text-[#7A7670] dark:text-[#9E9A92] font-medium block">Total Alerts</span>
+                <p class="text-2xl font-bold text-amber-600 mt-1">4</p>
+                <span class="text-[10px] text-amber-700 font-medium">2 posture, 2 eyes</span>
+              </div>
+              <div>
+                <span class="text-[11px] text-[#7A7670] dark:text-[#9E9A92] font-medium block">Good Posture Ratio</span>
+                <p class="text-2xl font-bold text-[#141413] dark:text-white mt-1">78%</p>
+                <span class="text-[10px] text-emerald-600 font-medium">Target: &gt; 75%</span>
+              </div>
+              <div>
+                <span class="text-[11px] text-[#7A7670] dark:text-[#9E9A92] font-medium block">Avg Focus Score</span>
+                <p class="text-2xl font-bold text-[#141413] dark:text-white mt-1">85%</p>
+                <span class="text-[10px] text-emerald-600 font-medium">Productive state</span>
+              </div>
+            </div>
+            <!-- Color-Coded Session Timeline Bar -->
+            <div class="pt-2">
+              <div
+                class="flex items-center justify-between text-xs text-[#7A7670] dark:text-[#9E9A92] mb-2 font-medium">
+                <span>Session Timeline Distribution</span>
+                <span class="font-mono text-[11px]">00:00 - 01:45</span>
+              </div>
+              <!-- Multi-phase timeline bar -->
+              <div
+                class="w-full h-3.5 bg-[#EAE7DF] dark:bg-[#2A2A30] rounded-full overflow-hidden flex gap-0.5 p-0.5 shadow-inner">
+                <div class="h-full bg-emerald-500 rounded-l-full" style="width: 43%;"
+                  title="00:00 - 00:45 Focus (45m)"></div>
+                <div class="h-full bg-amber-400" style="width: 19%;" title="00:45 - 01:05 Slouching Detected (20m)">
+                </div>
+                <div class="h-full bg-emerald-600 rounded-r-full" style="width: 38%;"
+                  title="01:05 - 01:45 Active Focus (40m)"></div>
+              </div>
+              <!-- Timeline Legend -->
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#7A7670] dark:text-[#9E9A92] mt-3">
+                <div class="flex items-center gap-4">
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Deep Focus (45m)
+                  </span>
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Slouching / Distracted (20m)
+                  </span>
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Alert / Restored (40m)
+                  </span>
+                </div>
+                <span class="text-[10px] font-mono text-[#9E9A92]">Auto-segmented via MediaPipe + Ultrasonic</span>
+              </div>
+            </div>
+          </section>
+          <!-- END: SessionAnalytics -->
+
+          <!-- ═══════════════════════════════════════════════════════════
+               LIVE VIEW PANEL  (nav target: user-live)
+          ═══════════════════════════════════════════════════════════ -->
+          <div id="panel-user-live" class="hidden space-y-6">
+            <div>
+              <h2 class="text-2xl font-bold text-[#141413] dark:text-white">Live Sensor View</h2>
+              <p class="text-xs text-[#7A7670] dark:text-[#9E9A92] mt-1">Real-time readout from the ESP32 – matches what appears on the OLED display.</p>
+            </div>
+            <!-- OLED-style display -->
+            <div class="flex flex-col lg:flex-row gap-6">
+              <div class="flex-1 bg-[#0b1a0d] rounded-2xl border border-emerald-800 p-6 font-mono text-emerald-400 text-sm shadow-lg">
+                <p class="text-emerald-300 font-bold text-base mb-4 tracking-widest border-b border-emerald-700 pb-2">SMART STUDY LAMP</p>
+                <div class="space-y-2">
+                  <p>Distance: <span id="oled-distance" class="text-white font-bold">42.0</span> cm</p>
+                  <p>Light: <span id="oled-ldr" class="text-white font-bold">1800</span></p>
+                  <p>Posture: <span id="oled-posture" class="font-bold text-emerald-300">NORMAL</span></p>
+                  <p>Alert: <span id="oled-alert" class="font-bold text-emerald-300">NORMAL</span></p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-emerald-800 flex items-center gap-3">
+                  <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" id="buzzer-led"></div>
+                  <span class="text-xs text-emerald-600" id="buzzer-status">Buzzer: OFF</span>
+                </div>
+              </div>
+              <!-- Sensor cards -->
+              <div class="flex-1 grid grid-cols-2 gap-4">
+                <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E]">
+                  <p class="text-xs text-[#7A7670] mb-1">HC-SR04 Distance</p>
+                  <p class="text-3xl font-bold text-[#141413] dark:text-white" id="live-dist">42.0</p>
+                  <p class="text-xs text-[#7A7670]">cm · <span id="live-dist-status" class="text-emerald-600 font-semibold">Good posture</span></p>
+                  <div class="mt-3 h-1.5 bg-[#EAE7DF] rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full transition-all" id="live-dist-bar" style="width:53%"></div>
+                  </div>
+                </div>
+                <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E]">
+                  <p class="text-xs text-[#7A7670] mb-1">LDR Raw (0-4095)</p>
+                  <p class="text-3xl font-bold text-[#141413] dark:text-white" id="live-ldr">1800</p>
+                  <p class="text-xs text-[#7A7670]">ADC · <span id="live-ldr-status" class="text-amber-600 font-semibold">Comfortable</span></p>
+                  <div class="mt-3 h-1.5 bg-[#EAE7DF] rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-400 rounded-full transition-all" id="live-ldr-bar" style="width:44%"></div>
+                  </div>
+                </div>
+                <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E]">
+                  <p class="text-xs text-[#7A7670] mb-1">Lamp PWM (0-255)</p>
+                  <p class="text-3xl font-bold text-[#141413] dark:text-white" id="live-pwm">158</p>
+                  <p class="text-xs text-[#7A7670]">analogWrite · <span id="live-pwm-pct" class="text-sky-600 font-semibold">62%</span></p>
+                  <div class="mt-3 h-1.5 bg-[#EAE7DF] rounded-full overflow-hidden">
+                    <div class="h-full bg-sky-400 rounded-full transition-all" id="live-pwm-bar" style="width:62%"></div>
+                  </div>
+                </div>
+                <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E] flex flex-col justify-between">
+                  <p class="text-xs text-[#7A7670] mb-1">Drowsiness Button</p>
+                  <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded-full border-2 border-[#D4CEBF] flex items-center justify-center" id="btn-indicator">
+                      <div class="w-3 h-3 rounded-full bg-[#D4CEBF]" id="btn-dot"></div>
+                    </div>
+                    <span class="font-bold text-sm text-[#141413] dark:text-white" id="btn-label">Not Pressed</span>
+                  </div>
+                  <p class="text-[10px] text-[#9E9A92] mt-2">BUTTON_PIN 27 · INPUT_PULLUP</p>
+                </div>
+              </div>
+            </div>
+            <!-- Serial Monitor strip -->
+            <div class="bg-[#0E0E10] rounded-2xl border border-[#2A2A2E] p-4 font-mono text-xs text-emerald-400 h-36 overflow-y-auto" id="serial-monitor">
+              <p class="text-[#5E5A54] mb-2">── Serial Monitor (115200 baud) ──</p>
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════
+               LAMP CONTROL PANEL  (nav target: user-lamp)
+          ═══════════════════════════════════════════════════════════ -->
+          <div id="panel-user-lamp" class="hidden space-y-6">
+            <div>
+              <h2 class="text-2xl font-bold text-[#141413] dark:text-white">Lamp Control</h2>
+              <p class="text-xs text-[#7A7670] dark:text-[#9E9A92] mt-1">Control LAMP_PIN 26 via PWM (analogWrite 0-255). Auto mode mirrors the LDR-based sketch logic.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- Lamp visual -->
+              <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl border border-[#E8E5DF] dark:border-[#2A2A2E] p-6 flex flex-col items-center">
+                <div class="relative w-48 h-48 flex items-center justify-center mb-6">
+                  <div class="absolute inset-0 rounded-full transition-all duration-700" id="lamp-glow" style="background:radial-gradient(circle,rgba(245,166,35,0.4) 0%,transparent 70%);"></div>
+                  <svg class="w-32 h-32 drop-shadow-lg" viewBox="0 0 150 190">
+                    <polygon class="transition-all" points="75,58 20,190 130,190" fill="url(#lampConeCtrl)"></polygon>
+                    <defs>
+                      <radialGradient id="lampConeCtrl" cx="50%" cy="0%" r="100%">
+                        <stop offset="0%" stop-color="#f5a623" stop-opacity="0.5"></stop>
+                        <stop offset="100%" stop-color="#f5a623" stop-opacity="0"></stop>
+                      </radialGradient>
+                    </defs>
+                    <line style="stroke:#4a4a52;stroke-width:4;stroke-linecap:round" x1="75" y1="188" x2="75" y2="150"></line>
+                    <line style="stroke:#4a4a52;stroke-width:4;stroke-linecap:round" x1="42" y1="188" x2="108" y2="188"></line>
+                    <line style="stroke:#4a4a52;stroke-width:3;stroke-linecap:round" x1="75" y1="150" x2="88" y2="96"></line>
+                    <line style="stroke:#4a4a52;stroke-width:3;stroke-linecap:round" x1="88" y1="96" x2="60" y2="58"></line>
+                    <polygon style="fill:#1c1c1f" points="38,58 82,58 75,32 45,32"></polygon>
+                    <circle cx="60" cy="62" r="9" id="ctrl-bulb" style="fill:#f5a623;filter:drop-shadow(0 0 8px #f5a623)"></circle>
+                  </svg>
+                </div>
+                <p class="text-4xl font-bold text-[#141413] dark:text-white mb-1" id="ctrl-brightness-big">75%</p>
+                <p class="text-sm text-[#7A7670]">PWM: <span id="ctrl-pwm-val">191</span> / 255</p>
+                <div class="flex gap-3 mt-4">
+                  <span id="ctrl-mode-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">AUTO (LDR)</span>
+                  <span id="ctrl-temp-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">4500K</span>
+                </div>
+              </div>
+              <!-- Controls -->
+              <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl border border-[#E8E5DF] dark:border-[#2A2A2E] p-6 space-y-6">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-sm text-[#141413] dark:text-white">Brightness</h3>
+                  <div class="flex gap-2">
+                    <button id="lamp-page-mode-btn" class="text-xs px-3 py-1 rounded-lg border border-[#E8E5DF] hover:bg-[#F2EFE9] text-[#4A4742] transition-colors">Switch to Manual</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs text-[#7A7670] mb-2">
+                    <span>0%</span><span id="lamp-page-pct" class="font-bold text-amber-600">75%</span><span>100%</span>
+                  </div>
+                  <input type="range" id="lamp-page-slider" min="0" max="100" value="75" class="w-full cursor-pointer focus:outline-none" style="background: linear-gradient(to right, #F59E0B 0%, #D97706 75%, #E6E2D8 75%, #E6E2D8 100%);">
+                </div>
+                <div>
+                  <h3 class="font-bold text-sm text-[#141413] dark:text-white mb-3">Color Temperature</h3>
+                  <div class="color-temp-spectrum-track mb-2">
+                    <input type="range" id="lamp-page-temp" min="2700" max="6500" value="4500" step="100" class="w-full cursor-pointer focus:outline-none">
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 mt-3">
+                    <button data-temp="2700" class="lamp-temp-preset px-2 py-1.5 rounded-lg border border-[#E8E5DF] text-xs font-medium text-[#4A4742] hover:bg-[#F5F2EB] text-center">🟡 Warm 2700K</button>
+                    <button data-temp="4500" class="lamp-temp-preset px-2 py-1.5 rounded-lg border border-amber-400 bg-amber-50 text-xs font-medium text-amber-900 text-center">☀ Natural 4500K</button>
+                    <button data-temp="6500" class="lamp-temp-preset px-2 py-1.5 rounded-lg border border-[#E8E5DF] text-xs font-medium text-[#4A4742] hover:bg-[#F5F2EB] text-center">🔵 Cool 6500K</button>
+                  </div>
+                </div>
+                <div class="pt-4 border-t border-[#E8E5DF] dark:border-[#2A2A2E]">
+                  <p class="text-xs text-[#7A7670] mb-1">Auto-PWM Formula (from Wokwi sketch):</p>
+                  <code class="text-xs bg-[#F5F2EB] dark:bg-[#25252A] px-3 py-2 rounded-lg block text-[#22201D] dark:text-[#C5C2BA] font-mono">brightness = map(LDR, 0, 4095, 255, 30)</code>
+                  <p class="text-[10px] text-[#9E9A92] mt-1">Current LDR: <span id="lamp-ldr-display">1800</span> → PWM: <span id="lamp-pwm-display">158</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════
+               ANALYTICS PANEL  (nav target: user-analytics)
+          ═══════════════════════════════════════════════════════════ -->
+          <div id="panel-user-analytics" class="hidden space-y-6">
+            <div>
+              <h2 class="text-2xl font-bold text-[#141413] dark:text-white">Analytics</h2>
+              <p class="text-xs text-[#7A7670] dark:text-[#9E9A92] mt-1">Session health trends and posture distribution.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E]">
+                <p class="text-xs text-[#7A7670] mb-2">Avg Posture Score</p>
+                <p class="text-4xl font-bold text-emerald-600" id="analytics-posture">84%</p>
+                <div class="mt-3 h-1.5 bg-[#EAE7DF] rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" id="analytics-posture-bar" style="width:84%"></div>
+                </div>
+              </div>
+              <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E]">
+                <p class="text-xs text-[#7A7670] mb-2">Avg Focus Score</p>
+                <p class="text-4xl font-bold text-amber-600" id="analytics-focus">79%</p>
+                <div class="mt-3 h-1.5 bg-[#EAE7DF] rounded-full overflow-hidden">
+                  <div class="h-full bg-amber-500 rounded-full" id="analytics-focus-bar" style="width:79%"></div>
+                </div>
+              </div>
+              <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-5 border border-[#E8E5DF] dark:border-[#2A2A2E]">
+                <p class="text-xs text-[#7A7670] mb-2">Total Alerts This Week</p>
+                <p class="text-4xl font-bold text-rose-600" id="analytics-alerts">9</p>
+                <p class="text-xs text-[#7A7670] mt-2">4 posture · 3 drowsy · 2 light</p>
+              </div>
+            </div>
+            <!-- Posture distribution donut -->
+            <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-6 border border-[#E8E5DF] dark:border-[#2A2A2E]">
+              <h3 class="font-bold text-sm text-[#141413] dark:text-white mb-4">Posture Time Distribution</h3>
+              <div class="flex flex-col sm:flex-row items-center gap-8">
+                <svg viewBox="0 0 120 120" class="w-36 h-36 shrink-0">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#EAE7DF" stroke-width="14"></circle>
+                  <!-- Good posture: 72% = 327 of 327 -->
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#10B981" stroke-width="14"
+                    stroke-dasharray="235 92" stroke-dashoffset="82" stroke-linecap="round"></circle>
+                  <!-- Leaning: 18% -->
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#F59E0B" stroke-width="14"
+                    stroke-dasharray="58 269" stroke-dashoffset="-153" stroke-linecap="round"></circle>
+                  <!-- Too close: 10% -->
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#EF4444" stroke-width="14"
+                    stroke-dasharray="33 294" stroke-dashoffset="-211" stroke-linecap="round"></circle>
+                  <text x="60" y="56" text-anchor="middle" class="text-xl font-bold" fill="#141413" font-size="18" font-weight="700">72%</text>
+                  <text x="60" y="70" text-anchor="middle" fill="#7A7670" font-size="8">Good posture</text>
+                </svg>
+                <div class="space-y-3 flex-1">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span class="text-sm text-[#22201D] dark:text-white">Good posture (≥ 25 cm)</span></div>
+                    <span class="font-bold text-sm">72%</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-500"></span><span class="text-sm text-[#22201D] dark:text-white">Leaning (20-25 cm)</span></div>
+                    <span class="font-bold text-sm">18%</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-rose-500"></span><span class="text-sm text-[#22201D] dark:text-white">Too close (< 20 cm)</span></div>
+                    <span class="font-bold text-sm">10%</span>
+                  </div>
+                  <div class="pt-3 border-t border-[#E8E5DF] dark:border-[#2A2A2E] text-xs text-[#7A7670]">
+                    Threshold: <strong class="text-rose-600">poorPosture = distance &lt; 25 cm</strong> (sketch: <code>distanceCm > 0 && distanceCm < 25</code>)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════
+               SESSION HISTORY PANEL  (nav target: user-history)
+          ═══════════════════════════════════════════════════════════ -->
+          <div id="panel-user-history" class="hidden space-y-6">
+            <div>
+              <h2 class="text-2xl font-bold text-[#141413] dark:text-white">Session History</h2>
+              <p class="text-xs text-[#7A7670] dark:text-[#9E9A92] mt-1">Past study sessions logged by the ESP32 monitor.</p>
+            </div>
+            <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl border border-[#E8E5DF] dark:border-[#2A2A2E] overflow-hidden">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#F5F2EB] dark:bg-[#25252A] text-[10px] font-bold uppercase tracking-wider text-[#7A7670]">
+                  <tr>
+                    <th class="px-5 py-3">Date</th>
+                    <th class="px-5 py-3">Duration</th>
+                    <th class="px-5 py-3">Avg Dist</th>
+                    <th class="px-5 py-3">Posture</th>
+                    <th class="px-5 py-3">Focus</th>
+                    <th class="px-5 py-3">Alerts</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body" class="divide-y divide-[#E8E5DF] dark:divide-[#2A2A2E] text-[#4A4742] dark:text-[#C5C2BA]">
+                  <tr><td colspan="6" class="px-5 py-8 text-center text-[#9E9A92]">Loading history…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════
+               ALERTS PANEL  (nav target: user-alerts)
+          ═══════════════════════════════════════════════════════════ -->
+          <div id="panel-user-alerts" class="hidden space-y-6">
+            <div>
+              <h2 class="text-2xl font-bold text-[#141413] dark:text-white">My Alerts</h2>
+              <p class="text-xs text-[#7A7670] dark:text-[#9E9A92] mt-1">Buzzer events generated when <code class="text-[10px] bg-[#F0EFEA] px-1 rounded">drowsy || poorPosture</code> was true.</p>
+            </div>
+            <div class="space-y-3" id="alerts-full-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════════════
+               SETTINGS PANEL  (nav target: user-settings)
+          ═══════════════════════════════════════════════════════════ -->
+          <div id="panel-user-settings" class="hidden space-y-6">
+            <div>
+              <h2 class="text-2xl font-bold text-[#141413] dark:text-white">Settings</h2>
+              <p class="text-xs text-[#7A7670] dark:text-[#9E9A92] mt-1">Sensor thresholds and notification preferences.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- Posture threshold -->
+              <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-6 border border-[#E8E5DF] dark:border-[#2A2A2E] space-y-4">
+                <h3 class="font-bold text-sm text-[#141413] dark:text-white">Posture Threshold</h3>
+                <p class="text-xs text-[#7A7670]">Sketch default: <code class="bg-[#F0EFEA] px-1 rounded">poorPosture = distanceCm &lt; 25</code></p>
+                <div>
+                  <div class="flex justify-between text-xs mb-1"><span class="text-[#7A7670]">Min safe distance</span><span class="font-bold text-[#141413] dark:text-white" id="thresh-val">25 cm</span></div>
+                  <input type="range" min="15" max="40" value="25" id="thresh-range" class="w-full cursor-pointer focus:outline-none" style="background: linear-gradient(to right, #F59E0B 0%, #C47F0F 40%, #E6E2D8 40%, #E6E2D8 100%);">
+                </div>
+                <p class="text-[10px] text-[#9E9A92]">Buzzer fires on BUZZER_PIN 25 when distance &lt; threshold.</p>
+              </div>
+              <!-- LDR range -->
+              <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-6 border border-[#E8E5DF] dark:border-[#2A2A2E] space-y-4">
+                <h3 class="font-bold text-sm text-[#141413] dark:text-white">LDR Calibration</h3>
+                <p class="text-xs text-[#7A7670]">ADC pin 34 · map(0→4095, 255→30)</p>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                  <div class="bg-[#F5F2EB] dark:bg-[#25252A] p-3 rounded-xl">
+                    <span class="text-[10px] text-[#7A7670] block">LDR = 0 (full light)</span>
+                    <span class="font-bold text-amber-600">PWM 255 (100%)</span>
+                  </div>
+                  <div class="bg-[#F5F2EB] dark:bg-[#25252A] p-3 rounded-xl">
+                    <span class="text-[10px] text-[#7A7670] block">LDR = 4095 (dark)</span>
+                    <span class="font-bold text-amber-600">PWM 30 (12%)</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Device info -->
+              <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl p-6 border border-[#E8E5DF] dark:border-[#2A2A2E] col-span-1 lg:col-span-2 space-y-4">
+                <h3 class="font-bold text-sm text-[#141413] dark:text-white">Hardware Pin Map</h3>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left">
+                    <thead class="text-[10px] uppercase text-[#7A7670] border-b border-[#E8E5DF]">
+                      <tr><th class="pb-2 pr-6">Component</th><th class="pb-2 pr-6">ESP32 Pin</th><th class="pb-2 pr-6">Mode</th><th class="pb-2">Notes</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#E8E5DF] text-[#4A4742]">
+                      <tr><td class="py-2 pr-6 font-medium">HC-SR04 TRIG</td><td class="py-2 pr-6 font-mono">5</td><td class="py-2 pr-6">OUTPUT</td><td class="py-2">10 µs pulse</td></tr>
+                      <tr><td class="py-2 pr-6 font-medium">HC-SR04 ECHO</td><td class="py-2 pr-6 font-mono">18</td><td class="py-2 pr-6">INPUT</td><td class="py-2">pulseIn 30 ms timeout</td></tr>
+                      <tr><td class="py-2 pr-6 font-medium">LDR</td><td class="py-2 pr-6 font-mono">34</td><td class="py-2 pr-6">INPUT (ADC)</td><td class="py-2">analogRead 0-4095</td></tr>
+                      <tr><td class="py-2 pr-6 font-medium">Buzzer</td><td class="py-2 pr-6 font-mono">25</td><td class="py-2 pr-6">OUTPUT</td><td class="py-2">digitalWrite HIGH on alert</td></tr>
+                      <tr><td class="py-2 pr-6 font-medium">Lamp (LED)</td><td class="py-2 pr-6 font-mono">26</td><td class="py-2 pr-6">OUTPUT (PWM)</td><td class="py-2">analogWrite 30-255</td></tr>
+                      <tr><td class="py-2 pr-6 font-medium">Button</td><td class="py-2 pr-6 font-mono">27</td><td class="py-2 pr-6">INPUT_PULLUP</td><td class="py-2">LOW = drowsy</td></tr>
+                      <tr><td class="py-2 pr-6 font-medium">OLED SDA/SCL</td><td class="py-2 pr-6 font-mono">21 / 22</td><td class="py-2 pr-6">I²C</td><td class="py-2">SSD1306 128×64 @ 0x3C</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+
+        <!-- ADMIN WORKSTATION VIEW (shown when logged in as admin) -->
+        <div id="adminSections" style="display:none">
+          <section class="space-y-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h1 class="text-2xl font-bold text-[#141413] dark:text-white">Admin Fleet Overview</h1>
+                <p class="text-xs text-[#7A7670] dark:text-[#9E9A92] mt-1">Real-time status of all active study desks and students</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-amber-500 text-black text-xs font-bold shadow-xs">Admin Console</span>
+            </div>
+
+            <!-- User Status Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="userStatusGrid">
+              <!-- Dynamically populated by JS -->
+            </div>
+
+            <!-- Admin User Management Table -->
+            <div class="bg-white dark:bg-[#1A1A1E] rounded-2xl border border-[#E8E5DF] dark:border-[#2A2A2E] p-5 shadow-xs">
+              <h3 class="font-bold text-sm text-[#141413] dark:text-white mb-4">All Registered Students</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="text-[10px] font-bold uppercase tracking-wider text-[#9E9A92] border-b border-[#E8E5DF] dark:border-[#2A2A2E]">
+                    <tr>
+                      <th class="pb-3 px-2">Student</th>
+                      <th class="pb-3 px-2">Device</th>
+                      <th class="pb-3 px-2">Status</th>
+                      <th class="pb-3 px-2">Distance</th>
+                      <th class="pb-3 px-2">Drowsiness</th>
+                      <th class="pb-3 px-2">Lamp</th>
+                      <th class="pb-3 px-2">Focus</th>
+                      <th class="pb-3 px-2">Last Active</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminUserTable" class="divide-y divide-[#E8E5DF] dark:divide-[#2A2A2E] text-[#4A4742] dark:text-[#C5C2BA]">
+                    <!-- Dynamically populated by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- BEGIN: HardwareStatusFooterBar -->
+        <footer
+          class="p-3.5 rounded-2xl bg-white dark:bg-[#1A1A1E] border border-[#E8E5DF] dark:border-[#2A2A2E] shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs"
+          data-purpose="system-nodes-status">
+          <div class="flex items-center gap-2 text-[#7A7670] dark:text-[#9E9A92] font-medium">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2"
+              viewBox="0 0 24 24">
+              <rect height="18" rx="2" width="18" x="3" y="3"></rect>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <span class="text-[#141413] dark:text-white">IoT Peripherals Mesh:</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px]">
+            <span
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#F5F2EB] dark:bg-[#25252A] text-[#4A4742] dark:text-[#C5C2BA]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ESP32-CAM
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#F5F2EB] dark:bg-[#25252A] text-[#4A4742] dark:text-[#C5C2BA]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> HC-SR04
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#F5F2EB] dark:bg-[#25252A] text-[#4A4742] dark:text-[#C5C2BA]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> LDR Sensor
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#F5F2EB] dark:bg-[#25252A] text-[#4A4742] dark:text-[#C5C2BA]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> OLED 0.96"
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#F5F2EB] dark:bg-[#25252A] text-[#4A4742] dark:text-[#C5C2BA]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Buzzer
+            </span>
+            <span
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#F5F2EB] dark:bg-[#25252A] text-[#4A4742] dark:text-[#C5C2BA]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Smart Lamp
+            </span>
+          </div>
+          <div class="text-[10px] text-[#9E9A92] font-mono">
+            Latency: 42ms • Packet Loss: 0%
+          </div>
+        </footer>
+        <!-- END: HardwareStatusFooterBar -->
+      </div>
+    </main>
+    <!-- END: MainContent -->
+  </div>
+
+  <!-- JavaScript Client Logic -->
+  <script src="/static/js/dashboard.js"></script>
+</body>
+
+</html>

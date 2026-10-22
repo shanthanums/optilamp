@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Smart Study Monitor — Sign In</title>
+  <link rel="stylesheet" href="static/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+  <div class="login-scene" id="scene">
+    <div class="room-wash"></div>
+    <div class="room-grid"></div>
+    <div class="motes" id="motes"></div>
+
+    <div class="lamp-rig">
+      <button class="lamp-btn" id="lampBtn" aria-label="Turn on the lamp to sign in">
+        <svg class="lamp-svg" viewBox="0 0 150 190">
+          <!-- light cone -->
+          <polygon class="light-cone" points="75,58 20,190 130,190" fill="url(#coneGrad)"></polygon>
+          <defs>
+            <radialGradient id="coneGrad" cx="50%" cy="0%" r="100%">
+              <stop offset="0%" stop-color="#f5a623" stop-opacity="0.30" />
+              <stop offset="100%" stop-color="#f5a623" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <!-- stand -->
+          <line class="lamp-line" x1="75" y1="188" x2="75" y2="150"></line>
+          <line class="lamp-line" x1="42" y1="188" x2="108" y2="188"></line>
+          <!-- arm -->
+          <line class="lamp-line" x1="75" y1="150" x2="88" y2="96"></line>
+          <line class="lamp-line" x1="88" y1="96" x2="60" y2="58"></line>
+          <circle class="lamp-line" cx="88" cy="96" r="3.5" fill="#4a4a52" stroke="none"></circle>
+          <!-- shade -->
+          <polygon class="lamp-line" points="38,58 82,58 75,32 45,32" fill="#1c1c1f"></polygon>
+          <!-- bulb -->
+          <circle class="bulb" cx="60" cy="62" r="7"></circle>
+        </svg>
+      </button>
+      <div class="lamp-hint">Click the lamp</div>
+    </div>
+
+    <form class="auth-panel" id="authForm" autocomplete="off">
+      <div class="auth-brand">
+        <div class="mark"><i class="fa-solid fa-lightbulb"></i></div>
+        <div>
+          <div class="name">Study Monitor</div>
+          <div class="sub">ESP32-CAM IoT System</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="username">User ID</label>
+        <input id="username" name="username" type="text" placeholder="user1" value="user1" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+
+      <button class="auth-submit" type="submit" id="submitBtn">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign in
+      </button>
+
+      <div class="auth-error" id="authError" hidden></div>
+
+      <div class="auth-demo">
+        <b>user1</b> / user123 &nbsp;·&nbsp; <b>admin</b> / admin123
+      </div>
+    </form>
+  </div>
+
+  <script src="static/js/login.js"></script>
+</body>
+
+</html>
