@@ -1,0 +1,297 @@
+/* Lumi, the OptiLamp guide. Self-contained, works on dark and light pages. */
+.lumi {
+  --l-amber: #f5a623;
+  --l-soft: #ffd27a;
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  font-family: 'Inter', sans-serif;
+  pointer-events: none;
+}
+
+.lumi * {
+  box-sizing: border-box;
+}
+
+.lumi-bot {
+  pointer-events: auto;
+  width: 74px;
+  height: 92px;
+  flex: none;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  transform: translateX(140px) rotate(18deg);
+  opacity: 0;
+  transition: transform 0.7s cubic-bezier(.2, 1.4, .3, 1), opacity 0.4s ease;
+}
+
+.lumi.in .lumi-bot {
+  transform: none;
+  opacity: 1;
+}
+
+.lumi-bot:focus-visible {
+  outline: 2px solid var(--l-amber);
+  outline-offset: 4px;
+  border-radius: 40px;
+}
+
+.lumi-bot svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: lumiBob 3.2s ease-in-out infinite;
+}
+
+.lumi-glass {
+  fill: var(--l-soft);
+  filter: drop-shadow(0 0 14px rgba(245, 166, 35, 0.85));
+}
+
+.lumi-shine {
+  fill: #fff8e6;
+  opacity: 0.8;
+}
+
+.lumi-base {
+  fill: #4a4a52;
+}
+
+.lumi-base-line {
+  stroke: #2b2b30;
+  stroke-width: 1.6;
+}
+
+.lumi-eye {
+  fill: #fff;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lumiBlink 4.6s infinite;
+}
+
+.lumi-pupil {
+  fill: #1a1204;
+  transition: transform 0.25s ease;
+}
+
+.lumi-cheek {
+  fill: #f08a3c;
+  opacity: 0.45;
+}
+
+.lumi-mouth {
+  fill: none;
+  stroke: #1a1204;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@keyframes lumiBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes lumiBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+/* speech bubble */
+.lumi-bubble {
+  pointer-events: auto;
+  position: relative;
+  width: 290px;
+  max-width: calc(100vw - 130px);
+  margin-bottom: 40px;
+  background: #16161a;
+  color: #f2f1ec;
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  border-radius: 16px 16px 4px 16px;
+  padding: 14px 16px 12px;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.8), 0 0 40px -18px rgba(245, 166, 35, 0.6);
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transform-origin: bottom right;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.lumi.talk .lumi-bubble {
+  opacity: 1;
+  transform: none;
+}
+
+.lumi:not(.talk) .lumi-bubble {
+  pointer-events: none;
+}
+
+.lumi-name {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--l-soft);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.lumi-name span {
+  color: #77756f;
+  font-weight: 500;
+}
+
+.lumi-text {
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 40px;
+}
+
+.lumi-text b {
+  color: var(--l-soft);
+  font-weight: 600;
+}
+
+.lumi-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.lumi-row .sp {
+  flex: 1;
+}
+
+.lumi-btn {
+  font: 600 12.5px 'Inter', sans-serif;
+  border-radius: 9px;
+  padding: 8px 13px;
+  min-height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #c9c7c0;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.lumi-btn:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+.lumi-btn.go {
+  background: var(--l-amber);
+  border-color: var(--l-amber);
+  color: #1a1204;
+}
+
+.lumi-btn.go:hover {
+  background: var(--l-soft);
+}
+
+.lumi-btn:focus-visible {
+  outline: 2px solid var(--l-soft);
+  outline-offset: 2px;
+}
+
+.lumi-btn[hidden] {
+  display: none;
+}
+
+.lumi-never {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: #77756f;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lumi-never:hover {
+  color: #c9c7c0;
+}
+
+/* flipped to the top of the screen */
+.lumi.top {
+  bottom: auto;
+  top: 22px;
+  align-items: flex-start;
+}
+
+.lumi.top .lumi-bubble {
+  margin-bottom: 0;
+  margin-top: 40px;
+  border-radius: 16px 4px 16px 16px;
+  transform-origin: top right;
+}
+
+/* small "ask Lumi" state once the tour is closed */
+.lumi.mini .lumi-bot {
+  width: 46px;
+  height: 58px;
+}
+
+.lumi.mini .lumi-bot svg {
+  animation-duration: 4.5s;
+}
+
+/* spotlight ring on whatever Lumi is talking about */
+.lumi-spot {
+  position: fixed;
+  z-index: 55;
+  pointer-events: none;
+  border-radius: 14px;
+  border: 2px solid #f5a623;
+  box-shadow: 0 0 0 6px rgba(245, 166, 35, 0.18), 0 0 30px rgba(245, 166, 35, 0.35);
+  opacity: 0;
+  transition: opacity 0.3s ease, top 0.35s ease, left 0.35s ease, width 0.35s ease, height 0.35s ease;
+  animation: lumiPulse 1.8s ease-in-out infinite;
+}
+
+.lumi-spot.on {
+  opacity: 1;
+}
+
+@keyframes lumiPulse {
+  50% { box-shadow: 0 0 0 10px rgba(245, 166, 35, 0.08), 0 0 30px rgba(245, 166, 35, 0.25); }
+}
+
+@media (max-width: 600px) {
+  .lumi {
+    right: 10px;
+    bottom: 10px;
+    gap: 6px;
+  }
+
+  .lumi-bot {
+    width: 58px;
+    height: 72px;
+  }
+
+  .lumi.top {
+    top: 10px;
+  }
+
+  .lumi.top .lumi-bubble {
+    margin-top: 30px;
+  }
+
+  .lumi-bubble {
+    margin-bottom: 30px;
+    padding: 12px 13px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lumi-bot svg, .lumi-eye, .lumi-spot {
+    animation: none;
+  }
+}

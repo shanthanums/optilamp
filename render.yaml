@@ -1,0 +1,19 @@
+# Render Blueprint for the live OptiLamp website (free plan).
+# Render reads this file when you choose New > Blueprint and pick this repository.
+services:
+  - type: web
+    name: optilamp
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # one worker: the live readings are kept in memory
+    startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: OPTILAMP_MODE
+        value: cloud
+      - key: SECRET_KEY
+        generateValue: true
+      - key: OPTILAMP_SYNC_KEY
+        sync: false        # Render asks you for it; use the same value as in the laptop's .env

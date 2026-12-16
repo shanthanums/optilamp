@@ -1,1 +1,5 @@
-flask>=3.0.0
+# Website (laptop and Render)
+flask>=3.0,<4
+gunicorn>=22.0        # used on Render
+pyserial>=3.5         # USB cable to the lamp ESP32 (laptop)
+segno>=1.6            # QR code for admin 2-step sign-in

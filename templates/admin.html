@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiLamp admin</title>
+<link rel="icon" type="image/png" href="/static/icons/icon-192.png">
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/lumi.css?v={{ asset_v }}">
+<script>window.OPTILAMP={{ OPTILAMP }};</script>
+<style>
+
+:root,:root[data-theme]{color-scheme:light;
+ --bg:#F9F8F5;--side:#FBF9F5;--card:#fff;--line:#E8E5DF;--ink:#22201D;--head:#141413;--mute:#7A7670;--chip:#EFECE6;
+ --sage:#EBF4EE;--sageT:#1E6847;--amber:#E59819;--amberS:#FDF3E1;--em:#10B981;--red:#E11D48;--redS:#FDECEF;--grid:rgba(232,229,223,.45);--blue:#3B82F6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+ background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+h1,h2,h3{color:var(--head);margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font:700 clamp(24px,2.6vw,32px)/1.1 'Space Grotesk',Inter,sans-serif}
+h2{font-size:14px;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* shell */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;gap:10px;align-items:center;padding:2px 4px}
+.logo{width:36px;height:36px;border-radius:12px;background:#141413;display:grid;place-items:center;color:#FBBF24}
+.brand b{display:block;font-size:14px;color:var(--head)}.brand small{font-size:11px;color:var(--mute)}
+nav{display:flex;flex-direction:column;gap:2px}
+nav .g{font-size:11px;color:var(--mute);margin:12px 10px 4px}
+nav a{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:12px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:500;min-height:38px}
+nav a:hover{background:var(--chip);color:var(--ink)}
+nav a.on{background:#141413;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+nav a .n{margin-left:auto;font-size:11px;background:var(--red);color:#fff;border-radius:999px;padding:0 7px}
+.conn{margin-top:auto;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--card);font-size:12px}
+.conn .r{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--em);margin-right:6px;box-shadow:0 0 0 3px color-mix(in srgb,var(--em) 22%,transparent)}
+.dot.a{background:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 22%,transparent)}
+.dot.r{background:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 22%,transparent)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px clamp(16px,3vw,32px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .t{font-weight:600;color:var(--head);font-size:15px}
+.topbar .sp{flex:1}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:12px;min-height:34px}
+.ava{width:34px;height:34px;border-radius:50%;background:#141413;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+main{padding:24px clamp(16px,3vw,32px) 64px;max-width:1280px}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.ph p{margin:6px 0 0;color:var(--mute);max-width:64ch;font-size:14px}
+.note{font-size:12px;color:var(--mute)}
+.replay{font-size:12px;color:var(--mute);display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+
+/* cards & grid */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(20,20,19,.03)}
+.card>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card>header .l{display:flex;align-items:center;gap:8px}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}.s3{grid-column:span 3}
+@media(max-width:1100px){.s8,.s7,.s5,.s4{grid-column:span 12}.s3,.s6{grid-column:span 6}}
+@media(max-width:620px){.s3,.s6{grid-column:span 12}}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.tag.ok{background:var(--sage);color:var(--sageT)}.tag.warn{background:var(--amberS);color:var(--amber)}.tag.bad{background:var(--redS);color:var(--red)}
+.tag.live{background:var(--red);color:#fff}
+.kpi small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.kpi b{display:block;font:700 28px/1.1 'Space Grotesk',sans-serif;color:var(--head);margin:6px 0 4px}
+.kpi .row{display:flex;justify-content:space-between;align-items:center}
+.ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--chip);color:var(--mute)}
+.ic.am{background:var(--amberS);color:var(--amber)}.ic.em{background:var(--sage);color:var(--sageT)}.ic.rd{background:var(--redS);color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;min-height:40px;font-weight:600;font-size:13px}
+.btn:hover{background:var(--chip)}
+.btn.k{background:#141413;color:#fff;border-color:#141413}
+.btn.rec{background:var(--red);color:#fff;border-color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* camera */
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#0b0b0d;aspect-ratio:16/10}
+.cam canvas{width:100%;height:100%;display:block}
+.cam .ov{position:absolute;left:12px;bottom:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.cam .ov span{background:rgba(10,10,12,.62);color:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:500;backdrop-filter:blur(4px)}
+.cam .tl{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.cam .tl span{background:rgba(10,10,12,.62);color:#fff;border-radius:8px;padding:3px 8px;font-size:11px}
+.seg{display:inline-flex;background:var(--chip);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--mute);min-height:32px}
+.seg button.on{background:var(--card);color:var(--head);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* now panel */
+.now{display:grid;gap:10px;align-content:start}
+.state{border-radius:16px;padding:16px;background:var(--sage);color:var(--sageT);transition:background .4s,color .4s}
+.state.bad{background:var(--redS);color:var(--red)}.state.idle{background:var(--chip);color:var(--mute)}
+.state small{font-size:12px;font-weight:600;opacity:.85}
+.state b{display:block;font:700 30px/1.1 'Space Grotesk',sans-serif;margin-top:4px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini div{border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.mini small{display:block;font-size:11px;color:var(--mute)}
+.mini b{font-size:15px;color:var(--head)}
+
+/* lamp quick */
+.lampq{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.lampq .row{justify-content:space-between}
+.sw{appearance:none;width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.sw:checked{background:var(--amber)}.sw:checked::after{left:23px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:linear-gradient(90deg,var(--amber) var(--p,50%),var(--line) var(--p,50%));margin:12px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--amber);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--amber);cursor:pointer}
+input[type=range]:disabled{opacity:.45}
+
+/* timeline & charts */
+.tl-strip{display:flex;height:34px;border-radius:10px;overflow:hidden;background:var(--chip)}
+.tl-strip i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.bars{display:grid;gap:10px}
+.bars .b{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13px}
+.bars .t{height:10px;border-radius:999px;background:var(--chip);overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:999px}
+.bars .v{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+svg.chart{width:100%;height:200px;display:block}
+.gauge{display:grid;gap:4px;margin-bottom:12px}
+.gauge .row{justify-content:space-between;font-size:12px}
+.gauge .t{position:relative;height:8px;border-radius:999px;background:var(--chip)}
+.gauge .t i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--em);transition:width .5s}
+.gauge .t em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red)}
+
+/* lists */
+.ev{list-style:none;margin:0;padding:0}
+.ev li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev li:last-child{border-bottom:0}
+.ev time{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ev .w b{display:block;font-size:13px;color:var(--head);font-weight:600}
+.ev .w span{font-size:12px;color:var(--mute)}
+.scrolly{max-height:340px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;min-height:34px;color:var(--mute)}
+.filters button.on{background:#141413;color:#fff;border-color:#141413}
+.clipbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 10px;font-size:12px;font-weight:600;min-height:32px}
+
+/* lamp page */
+.lampview{position:relative;border-radius:18px;overflow:hidden;background:#141217;aspect-ratio:16/9}
+.lampview svg{width:100%;height:100%;display:block}
+.bigpow{width:92px;height:92px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--mute);transition:all .25s}
+.bigpow svg{width:34px;height:34px}
+.bigpow.on{background:var(--amber);color:#1a1204;border-color:var(--amber);box-shadow:0 0 0 8px var(--amberS),0 8px 30px rgba(229,152,25,.35)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.steps button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:38px;font-weight:600;font-size:12px}
+.steps button.on{border-color:var(--amber);background:var(--amberS);color:var(--amber)}
+.bigval{font:700 52px/1 'Space Grotesk',sans-serif;color:var(--head)}
+
+/* settings */
+.opt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.opt{grid-template-columns:1fr}}
+.opt label{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:4px;cursor:pointer}
+.opt label:has(input:checked){border-color:var(--amber);background:var(--amberS)}
+.opt input{position:absolute;opacity:0}
+.opt b{color:var(--head);font-size:14px}.opt span{font-size:12px;color:var(--mute)}
+.field{display:grid;gap:5px;margin-top:12px;font-size:12px;color:var(--mute)}
+.field input,.field select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-size:16px;color:var(--ink);min-height:42px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line b{display:block;font-size:13px;color:var(--head);font-weight:600}.line span{font-size:12px;color:var(--mute)}
+
+/* phone */
+.phonewrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.phonewrap{grid-template-columns:1fr;justify-items:center}}
+.phone{width:340px;max-width:100%;height:700px;border-radius:46px;background:#111;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.25),inset 0 0 0 2px #333}
+.phone iframe{width:100%;height:100%;border:0;border-radius:36px;background:#F9F8F5;display:block}
+.how{display:grid;gap:12px}
+.how div{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start}
+.how i{width:32px;height:32px;border-radius:10px;background:var(--amberS);color:var(--amber);display:grid;place-items:center;font-style:normal;font-weight:700}
+
+.page{display:none}.page.on{display:block;animation:pagein .35s ease}
+@keyframes pagein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(10,10,12,.55);padding:16px}
+.modal.on{display:grid}
+.modal .box{background:var(--card);border-radius:20px;padding:16px;width:min(640px,100%);border:1px solid var(--line)}
+
+/* ===== Lumi loader ===== */
+#ld{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(255,255,255,.88);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s}
+#ld.on{opacity:1;pointer-events:auto}
+#ld .stage{position:absolute;inset:0;overflow:hidden}
+#ld canvas{position:absolute;inset:0;width:100%;height:100%}
+#ld .lumi{position:absolute;left:-90px;top:0;width:54px;height:68px;transform-origin:50% 100%;will-change:transform,left}
+#ld .lumi svg{width:100%;height:100%;overflow:visible}
+#ld .cap{position:absolute;left:0;right:0;top:calc(60% + 22px);text-align:center;font-size:14px;font-weight:600;color:#5E5A54}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr}
+ aside{position:fixed;inset:auto 0 0 0;height:auto;z-index:40;flex-direction:row;padding:6px 8px;border-right:0;border-top:1px solid var(--line)}
+ .brand,.conn,nav .g{display:none}
+ nav{flex-direction:row;overflow-x:auto;width:100%}nav a{flex:none;font-size:12px}
+ main{padding-bottom:96px}
+}
+@media (prefers-reduced-motion:reduce){.page.on{animation:none}}
+
+/* admin extras */
+[hidden]{display:none!important}
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+.gate .card{width:min(420px,100%);padding:28px}
+.gate h1{font-size:26px;margin:14px 0 6px}
+.gate .shield{width:44px;height:44px;border-radius:14px;background:#141413;color:#FBBF24;display:grid;place-items:center}
+.adm-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;background:#141413;color:#FBBF24;border-radius:999px;padding:4px 10px}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.act button{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:5px 10px;font-size:12px;font-weight:600;min-height:32px}
+.act button:hover{background:var(--chip)}
+.act button.ok{color:var(--sageT);border-color:color-mix(in srgb,var(--em) 40%,var(--line))}
+.act button.no{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}
+.search{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px;min-height:40px;width:min(280px,100%)}
+textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font:15px/1.5 Inter,sans-serif;color:var(--ink);min-height:90px;resize:vertical}
+.bubble-prev{background:#16161a;color:#f2f1ec;border:1px solid rgba(245,166,35,.35);border-radius:16px 16px 4px 16px;padding:14px 16px;font-size:14px;max-width:320px}
+.bubble-prev b{color:#ffd27a}
+.bubble-prev .nm{font:600 12px 'Space Grotesk',sans-serif;color:#ffd27a;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#141413;color:#fff;font-size:13px;border-radius:999px;padding:9px 16px;opacity:0;transition:all .25s;pointer-events:none;z-index:95}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.qr{display:flex;gap:14px;align-items:center;margin:12px 0 4px}.qr svg{width:130px;height:130px;border-radius:10px;border:1px solid var(--line);background:#fff;flex:none}
+.qr code{font-size:12px;word-break:break-all}.gate .note b{color:var(--head)}
+.outbox{margin-top:12px;padding:12px;border-radius:12px;background:var(--chip);font-size:13px;line-height:1.5}
+body[data-role=viewer] .act button{display:none}
+</style>
+</head>
+<body>
+
+<!-- ===== privileged sign-in ===== -->
+<div class="gate" id="gate">
+
+ <form class="card" id="gateForm" novalidate hidden>
+  <div class="shield"><svg class="i" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+  <h1>OptiLamp admin</h1>
+  <p class="note" style="font-size:14px;margin:0 0 6px">For authorised makers only. Every sign-in is logged.</p>
+  <div class="field">Admin email / ID<input id="gEmail" type="text" autocomplete="username" placeholder="admin or you@example.com"></div>
+  <div class="field">Password<input id="gPw" type="password" autocomplete="current-password"></div>
+  <div class="field" id="gCodeF">6-digit code from your authenticator app<input id="gCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>
+  <button class="btn k" style="width:100%;margin-top:16px" id="gBtn">Sign in securely</button>
+  <p class="note" id="gErr" style="color:var(--red);margin:10px 0 0" hidden></p>
+ </form>
+
+ <form class="card" id="setupForm" novalidate hidden>
+  <div class="shield"><svg class="i" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+  <h1>Create the owner account</h1>
+  <p class="note" style="font-size:14px;margin:0 0 6px">This shows once, on the OptiLamp laptop only. The owner can invite other makers later.</p>
+  <div class="field">Your name<input id="suName" autocomplete="name"></div>
+  <div class="field">Your email<input id="suEmail" type="email" autocomplete="username"></div>
+  <div class="field">Password (10+ characters)<input id="suPw" type="password" autocomplete="new-password"></div>
+  <p class="note" style="margin:14px 0 0"><b>2-step sign-in:</b> scan this with Google Authenticator or Microsoft Authenticator on your phone, or type the key.</p>
+  <div class="qr"><span id="suQr"></span><code id="suKey"></code></div>
+  <div class="field">6-digit code the app shows<input id="suCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>
+  <button class="btn k" style="width:100%;margin-top:16px">Create owner account</button>
+  <p class="note" id="suErr" style="color:var(--red);margin:10px 0 0" hidden></p>
+ </form>
+
+ <div class="card" id="setupLocal" hidden>
+  <div class="shield"><svg class="i" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+  <h1>OptiLamp admin</h1>
+  <p class="note" style="font-size:14px">No owner account yet. For safety it can only be created on the OptiLamp laptop: open <b>http://localhost:8085/admin</b> there.</p>
+ </div>
+
+ <form class="card" id="joinForm" novalidate hidden>
+  <div class="shield"><svg class="i" style="width:22px;height:22px" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+  <h1>Join the OptiLamp team</h1>
+  <p class="note" style="font-size:14px;margin:0 0 6px">Invite for <b id="jEmail"></b>.</p>
+  <div class="field">Your name<input id="jName" autocomplete="name"></div>
+  <div class="field">Choose a password (10+ characters)<input id="jPw" type="password" autocomplete="new-password"></div>
+  <p class="note" style="margin:14px 0 0"><b>2-step sign-in:</b> scan this with your authenticator app, or type the key.</p>
+  <div class="qr"><span id="jQr"></span><code id="jKey"></code></div>
+  <div class="field">6-digit code the app shows<input id="jCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>
+  <button class="btn k" style="width:100%;margin-top:16px">Join</button>
+  <p class="note" id="jErr" style="color:var(--red);margin:10px 0 0" hidden></p>
+ </form>
+</div>
+
+<!-- ===== console ===== -->
+<div class="app" id="console" hidden>
+<aside>
+ <div class="brand"><div class="logo"><svg class="i" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+  <div><b>OptiLamp admin</b><small>Privileged access</small></div></div>
+ <nav id="nav"></nav>
+ <div class="conn"><div class="r"><span>Signed in as</span><span class="adm-badge" id="roleB">Owner</span></div><div class="r"><span class="note" id="who">maker</span></div></div>
+</aside>
+<div>
+ <div class="topbar"><span class="t" id="tTitle">Overview</span><span class="sp"></span><span class="replay"><span class="dot a"></span><span id="srcTag">Loading…</span></span><button class="chipbtn" id="out">Sign out</button></div>
+ <main>
+
+<section class="page" id="p-overview">
+ <div class="ph"><div><h1>Admin overview</h1><p>Everything that needs your attention across OptiLamp.</p></div></div>
+ <div class="grid">
+  <div class="card s3 kpi"><small>Users</small><b id="kU"></b><span class="note">registered</span></div>
+  <div class="card s3 kpi"><small>Waiting for approval</small><b id="kP"></b><span class="tag warn">needs you</span></div>
+  <div class="card s3 kpi"><small>Lamp</small><b id="kL">—</b><span class="tag" id="kLs">—</span></div>
+  <div class="card s3 kpi"><small>Signed in this week</small><b id="kA">—</b><span class="note">users</span></div>
+  <div class="card s7"><header><h2>Waiting for approval</h2><a class="note" href="#users">All users</a></header><ul class="ev" id="pendList"></ul></div>
+  <div class="card s5"><header><h2>Latest admin activity</h2><a class="note" href="#security">Full log</a></header><ul class="ev" id="auditMini"></ul></div>
+ </div>
+</section>
+
+<section class="page" id="p-users">
+ <div class="ph"><div><h1>Users</h1><p>Approve new accounts, block, reset passwords, sign people out or remove them.</p></div><input class="search" id="uSearch" placeholder="Search name or user ID" aria-label="Search users"></div>
+ <div class="card"><div class="scroll"><table><thead><tr><th>Name</th><th>User ID</th><th>Status</th><th>Signed up</th><th>Last sign-in</th><th>Actions</th></tr></thead><tbody id="uRows"></tbody></table></div><div class="outbox" id="tempPw" hidden></div></div>
+</section>
+
+<section class="page" id="p-access">
+ <div class="ph"><div><h1>Admin access</h1><p>Only Owners can give someone admin access. Admins never sign up on the public site; they're invited here.</p></div></div>
+ <div class="grid">
+  <div class="card s7"><header><h2>Admin team</h2></header><div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Level</th><th>Status</th><th></th></tr></thead><tbody id="aRows"></tbody></table></div></div>
+  <div class="card s5"><header><h2>Invite a maker</h2></header>
+   <form id="invForm" novalidate>
+    <div class="field" style="margin-top:0">Their email<input id="invEmail" type="email" placeholder="maker@example.com"></div>
+    <div class="field">Access level<select id="invRole"><option value="admin">Admin, can manage users, Lumi, devices and the site</option><option value="viewer">Viewer, can only look</option><option value="owner">Owner, full control</option></select></div>
+    <button class="btn k" style="margin-top:14px">Create invite link</button>
+    <p class="note">You get a one-time link to send them. It works for 7 days, and they must set up 2-step sign-in.</p>
+    <div class="outbox" id="invOut" hidden></div>
+   </form></div>
+ </div>
+</section>
+
+<section class="page" id="p-lumi">
+ <div class="ph"><div><h1>Lumi</h1><p>Decide what Lumi does for everyone, write her tips, and announce new updates.</p></div></div>
+ <div class="grid">
+  <div class="card s6"><header><h2>What Lumi does</h2></header>
+   <div class="line"><div><b>Tour for new users</b><span>First 3 sign-ins on the website and phone app</span></div><input type="checkbox" class="sw" id="l1" checked aria-label="Tour"></div>
+   <div class="line"><div><b>Help bulb on every page</b><span>Users tap Lumi to explain the page</span></div><input type="checkbox" class="sw" id="l2" checked aria-label="Help bulb"></div>
+   <div class="line"><div><b>"Connect your OptiLamp" guide</b><span>Walks users through USB or Wi-Fi setup</span></div><input type="checkbox" class="sw" id="l3" checked aria-label="Connect guide"></div>
+   <div class="line"><div><b>Update announcements</b><span>Pops up once per new version</span></div><input type="checkbox" class="sw" id="l4" checked aria-label="Announcements"></div>
+   <div class="line"><div><b>Page loader</b><span>Lumi jumps across between pages</span></div><input type="checkbox" class="sw" id="l5" checked aria-label="Loader"></div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="lReset">Show the tour again to everyone</button></div>
+  </div>
+  <div class="card s6"><header><h2>Announce a new update</h2><span class="tag" id="curVer">Live: 2.0</span></header>
+   <div class="field" style="margin-top:0">New version<input id="nVer" value=""></div>
+   <div class="field">What's new (one per line)<textarea id="nTxt" placeholder="One new thing per line"></textarea></div>
+   <div style="margin-top:12px" class="bubble-prev" id="bPrev"></div>
+   <div class="row" style="margin-top:12px"><button class="btn k" id="announce">Announce to all users</button></div>
+  </div>
+  <div class="card s12"><header><h2>Edit Lumi's tips</h2></header>
+   <div class="field" style="margin-top:0">Page<select id="tipPage"><option value="dashboard">Dashboard</option><option value="live">Live view</option><option value="lamp">Lamp control</option><option value="analytics">Analytics</option><option value="history">Session history</option><option value="alerts">Alerts</option><option value="settings">Settings (connect your OptiLamp)</option><option value="mobile">Mobile app</option></select></div>
+   <div class="field">Tip text<textarea id="tipTxt"></textarea></div>
+   <div class="row" style="margin-top:12px"><button class="btn k" id="tipSave">Save tip</button><span class="note">Use **double stars** to make words stand out. Clear the box and save to go back to the original tip.</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="p-security">
+ <div class="ph"><div><h1>Security</h1><p>Sign-in rules, who's signed in right now, and a log of every admin action.</p></div></div>
+ <div class="grid">
+  <div class="card s6"><header><h2>Sign-in rules</h2></header>
+   <div class="line"><div><b>2-step sign-in for admins</b><span>Authenticator code required</span></div><input type="checkbox" class="sw" id="s1" checked aria-label="2-step"></div>
+   <div class="line"><div><b>New accounts need approval</b><span>An admin approves each sign-up</span></div><input type="checkbox" class="sw" id="s2" checked aria-label="Approval"></div>
+   <div class="line"><div><b>Lock after failed attempts</b><span>Locked for 15 minutes</span></div><select class="chipbtn" id="s3"><option value="3">3 tries</option><option value="5">5 tries</option><option value="10">10 tries</option></select></div>
+   <div class="line"><div><b>Sign users out after</b><span>"Keep me signed in" lasts this long</span></div><select class="chipbtn" id="s4"><option value="1">1 day</option><option value="30">30 days</option><option value="90">90 days</option></select></div>
+   <div class="line"><div><b>Minimum password length</b><span>For new passwords</span></div><select class="chipbtn" id="s5"><option value="6">6</option><option value="8">8</option><option value="12">12</option></select></div>
+  </div>
+  <div class="card s6"><header><h2>Signed in recently</h2><span class="note">last 30 days</span></header><ul class="ev" id="sess"></ul></div>
+  <div class="card s12"><header><h2>Activity log</h2><span class="note">saved in optilamp.db on the laptop</span></header><div class="scroll scrolly"><table><thead><tr><th>Time</th><th>Who</th><th>What</th></tr></thead><tbody id="audit"></tbody></table></div></div>
+ </div>
+</section>
+
+<section class="page" id="p-devices">
+ <div class="ph"><div><h1>Devices</h1><p>The lamp, both cameras and the laptop link, and whether each is talking to OptiLamp right now.</p></div></div>
+ <div class="card"><div class="scroll"><table><thead><tr><th>Device</th><th>Connection</th><th>Status</th><th>Details</th></tr></thead><tbody id="dRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="p-site">
+ <div class="ph"><div><h1>Site settings</h1><p>Switches for the whole website.</p></div></div>
+ <div class="grid">
+  <div class="card s6">
+   <div class="line"><div><b>Maintenance mode</b><span>Users see "back soon", admins still get in</span></div><input type="checkbox" class="sw" id="m1" aria-label="Maintenance"></div>
+   <div class="line"><div><b>Allow new sign-ups</b><span>Show "Create account" on the login page</span></div><input type="checkbox" class="sw" id="m2" checked aria-label="Sign-ups"></div>
+   <div class="line"><div><b>Show in search engines</b><span>Lets Google list the public pages (never admin)</span></div><input type="checkbox" class="sw" id="m3" checked aria-label="Search"></div>
+  </div>
+  <div class="card s6"><header><h2>Search listing</h2></header>
+   <div class="field" style="margin-top:0">Title<input id="seoT"></div>
+   <div class="field">Description<textarea id="seoD"></textarea></div>
+   <div class="row" style="margin-top:12px"><button class="btn k" id="seoSave">Save</button></div>
+  </div>
+ </div>
+</section>
+ </main>
+</div>
+</div>
+
+<div id="ld" aria-hidden="true"><div class="stage"><canvas id="ldC"></canvas><div class="lumi" id="ldL"><svg viewBox="0 0 74 92"><use href="#lumiS"/></svg></div><div class="cap" id="ldT">Loading…</div></div></div>
+<div class="toast" id="toast"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="lumiS">
+ <path fill="#FFD27A" style="filter:drop-shadow(0 0 10px rgba(245,166,35,.8))" d="M37 4C19 4 6 17 6 34c0 11 6 19 12 25 3 3 5 7 5 11h28c0-4 2-8 5-11 6-6 12-14 12-25C68 17 55 4 37 4z"/>
+ <ellipse fill="#FFF8E6" opacity=".8" cx="22" cy="22" rx="5" ry="8" transform="rotate(30 22 22)"/>
+ <ellipse cx="31" cy="34" rx="6.5" ry="7.5" fill="#fff"/><ellipse cx="51" cy="34" rx="6.5" ry="7.5" fill="#fff"/>
+ <circle cx="34" cy="35" r="3.4" fill="#1a1204"/><circle cx="54" cy="35" r="3.4" fill="#1a1204"/>
+ <ellipse fill="#f08a3c" opacity=".45" cx="20" cy="46" rx="4" ry="2.5"/><ellipse fill="#f08a3c" opacity=".45" cx="58" cy="46" rx="4" ry="2.5"/>
+ <path d="M36 46q6 6 12 0" fill="none" stroke="#1a1204" stroke-width="2.2" stroke-linecap="round"/>
+ <rect fill="#4a4a52" x="23" y="70" width="28" height="16" rx="4"/><line stroke="#2b2b30" stroke-width="1.6" x1="24" y1="75" x2="50" y2="75"/><line stroke="#2b2b30" stroke-width="1.6" x1="24" y1="80" x2="50" y2="80"/><rect fill="#4a4a52" x="30" y="86" width="14" height="5" rx="2.5"/>
+</g></defs></svg>
+
+<script src="/static/js/lumi.js?v={{ asset_v }}"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAGE={{ {'setup': setup, 'setup_allowed': setup_allowed, 'maker': maker, 'need_code': need_code, 'join': join|default(false), 'join_token': join_token|default(''), 'join_email': join_email|default(''), 'mode': mode}|tojson }};
+const when=ts=>{if(!ts)return'Never';const d=new Date(ts*1000),t=new Date(),diff=(t-d)/1000;
+ if(diff<90)return'Just now';if(diff<3600)return Math.round(diff/60)+' min ago';
+ if(d.toDateString()===t.toDateString())return'Today '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ return d.toLocaleDateString([],{day:'numeric',month:'short'})+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});};
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200);};
+const api=(url,body)=>fetch(url,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ .then(r=>r.json().catch(()=>({error:'Something went wrong.'})).then(j=>{if(r.status===401&&!$('console').hidden){location.reload();}j.status=r.status;return j;}))
+ .catch(()=>({error:'Cannot reach OptiLamp.'}));
+let ME=PAGE.maker,S=null;
+const canEdit=()=>ME&&ME.role!=='viewer',isOwner=()=>ME&&ME.role==='owner';
+
+/* ---------- gate: sign in, first owner, or invite ---------- */
+function showGate(which){['gateForm','setupForm','joinForm','setupLocal'].forEach(id=>$(id).hidden=id!==which);$('gate').hidden=false;$('console').hidden=true;}
+async function loadSecret(qrId,keyId,email){const j=await api('/api/admin/new-secret?email='+encodeURIComponent(email||'owner'));$(qrId).innerHTML=j.qr||'';$(keyId).textContent=j.secret.replace(/(.{4})/g,'$1 ').trim();}
+function gateErr(id,msg){$(id).textContent=msg;$(id).hidden=!msg;}
+if(!PAGE.need_code){$('gCodeF').hidden=true;}
+$('gateForm').onsubmit=async e=>{e.preventDefault();gateErr('gErr','');
+ const em=$('gEmail').value.trim(),pw=$('gPw').value,c=$('gCode').value.trim();
+ if(!em||!pw||(PAGE.need_code&&!/^\d{6}$/.test(c)))return gateErr('gErr','Enter your email or ID, password'+(PAGE.need_code?' and the 6-digit code.':'.'));
+ $('gBtn').textContent='Checking…';const j=await api('/api/admin/login',{email:em,password:pw,code:c});$('gBtn').textContent='Sign in securely';
+ if(!j.ok)return gateErr('gErr',j.error||'Could not sign in.');
+ ME={name:j.name,email:em,role:j.role};enter();};
+$('setupForm').onsubmit=async e=>{e.preventDefault();gateErr('suErr','');
+ const j=await api('/api/admin/setup',{name:$('suName').value,email:$('suEmail').value,password:$('suPw').value,code:$('suCode').value});
+ if(!j.ok)return gateErr('suErr',j.error||'Could not create the owner account.');
+ ME={name:j.name,email:$('suEmail').value.trim().toLowerCase(),role:j.role};enter();};
+$('joinForm').onsubmit=async e=>{e.preventDefault();gateErr('jErr','');
+ const j=await api('/api/admin/join',{token:PAGE.join_token,name:$('jName').value,password:$('jPw').value,code:$('jCode').value});
+ if(!j.ok)return gateErr('jErr',j.error||'Could not join.');
+ ME={name:j.name,email:PAGE.join_email,role:j.role};history.replaceState(null,'','/admin');enter();};
+
+/* ---------- console ---------- */
+function enter(){$('gate').hidden=true;$('console').hidden=false;$('who').textContent=ME.email;
+ $('roleB').textContent=ME.role[0].toUpperCase()+ME.role.slice(1);
+ document.body.dataset.role=ME.role;go(location.hash.slice(1),false);loadAll();startLumi();}
+async function loadAll(){
+ const [ov,st]=await Promise.all([api('/api/admin/overview'),api('/api/admin/settings')]);
+ if(ov.error)return toast(ov.error);S=st.settings;paintSettings();paintOverview(ov);
+ loadUsers();loadMakers();loadSess();loadAudit();loadDevices();
+}
+const stTag=s=>`<span class="tag ${s==='active'?'ok':s==='pending'||s==='invited'?'warn':s==='blocked'||s==='locked'?'bad':''}">${s[0].toUpperCase()+s.slice(1)}</span>`;
+function paintOverview(ov){
+ $('kU').textContent=ov.users;$('kP').textContent=ov.pending.length;$('kA').textContent=ov.active_week;
+ const d=ov.live.device;$('kL').textContent=d.connected?'Online':'Offline';$('kLs').textContent=d.connected?(d.via==='wifi'?'Wi-Fi':'USB')+' · '+(d.port||''):(ov.mode==='cloud'&&!ov.live.laptop?'laptop offline':'not connected');
+ $('kLs').className='tag '+(d.connected?'ok':'bad');
+ $('pendList').innerHTML=ov.pending.map(x=>`<li><time>${when(x.created_at)}</time><div class="w"><b>${esc(x.name)}</b><span>${esc(x.username)} wants to join</span></div><div class="act"><button class="ok" data-a="approve" data-u="${esc(x.username)}">Approve</button><button class="no" data-a="decline" data-u="${esc(x.username)}">Decline</button></div></li>`).join('')||'<li class="note">Nobody is waiting.</li>';
+ $('auditMini').innerHTML=ov.audit.slice(0,6).map(a=>`<li><time>${when(a.ts)}</time><div class="w"><b>${esc(a.action)}${a.detail?': '+esc(a.detail):''}</b><span>${esc(a.actor)}</span></div><span></span></li>`).join('')||'<li class="note">No activity yet.</li>';
+ const src=$('srcTag');src.textContent=ov.mode==='cloud'?(ov.live.laptop?'Live site · laptop connected':'Live site · laptop offline'):'On the laptop';
+}
+async function refreshOverview(){const ov=await api('/api/admin/overview');if(!ov.error)paintOverview(ov);}
+
+/* users */
+let USERS=[];
+async function loadUsers(){const j=await api('/api/admin/users');USERS=j.users||[];renderUsers();}
+function renderUsers(){
+ const q=$('uSearch').value.trim().toLowerCase(),now=Date.now()/1000;
+ $('uRows').innerHTML=USERS.filter(x=>!q||x.name.toLowerCase().includes(q)||x.username.includes(q)).map(x=>{
+  const st=x.locked_until>now?'locked':x.status;
+  const a=x.status==='pending'?`<button class="ok" data-a="approve" data-u="${esc(x.username)}">Approve</button><button class="no" data-a="decline" data-u="${esc(x.username)}">Decline</button>`
+   :x.status==='blocked'||st==='locked'?`<button class="ok" data-a="unblock" data-u="${esc(x.username)}">Unblock</button>`:`<button data-a="block" data-u="${esc(x.username)}">Block</button>`;
+  return `<tr><td><b style="color:var(--head)">${esc(x.name)}</b></td><td><code>${esc(x.username)}</code></td><td>${stTag(st)}</td><td>${when(x.created_at)}</td><td>${when(x.last_login)}</td><td><div class="act">${a}<button data-a="reset" data-u="${esc(x.username)}">Reset password</button><button data-a="signout" data-u="${esc(x.username)}">Sign out</button><button class="no" data-a="remove" data-u="${esc(x.username)}">Remove</button></div></td></tr>`;}).join('')||'<tr><td colspan="6" class="note">No users yet.</td></tr>';
+}
+async function userAct(e){const b=e.target.closest('button[data-a]');if(!b)return;if(!canEdit())return toast('Viewers can only look.');
+ const a=b.dataset.a,u=b.dataset.u;
+ if((a==='remove'||a==='decline')&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to '+a;return;}
+ const j=await api(`/api/admin/users/${encodeURIComponent(u)}/${a}`,{});
+ if(j.error)return toast(j.error);
+ if(j.temp_password){$('tempPw').innerHTML=`Temporary password for <code>${esc(u)}</code>: <b style="font-family:monospace;font-size:16px">${esc(j.temp_password)}</b><br><span class="note">Give it to them privately. They can sign in with it right away.</span>`;$('tempPw').hidden=false;}
+ toast({approve:'Approved ',decline:'Declined ',block:'Blocked ',unblock:'Unblocked ',reset:'New password for ',remove:'Removed ',signout:'Signed out '}[a]+u);
+ loadUsers();refreshOverview();loadAudit();}
+$('uRows').onclick=userAct;$('pendList').onclick=userAct;$('uSearch').oninput=renderUsers;
+
+/* makers */
+async function loadMakers(){const j=await api('/api/admin/makers');
+ $('aRows').innerHTML=(j.makers||[]).map(x=>{const mine=x.email===ME.email;
+  const acts=!isOwner()||mine?'':`<div class="act">${x.status==='blocked'?`<button class="ok" data-a="unblock" data-e="${esc(x.email)}">Unblock</button>`:`<button data-a="block" data-e="${esc(x.email)}">Block</button>`}<button class="no" data-a="remove" data-e="${esc(x.email)}">Remove</button></div>`;
+  return `<tr><td><b style="color:var(--head)">${esc(x.name||'Invited')}</b>${mine?' <span class="note">(you)</span>':''}</td><td>${esc(x.email)}</td><td>${x.role==='owner'?'<span class="adm-badge">Owner</span>':x.role[0].toUpperCase()+x.role.slice(1)}</td><td>${x.status==='active'?'<span class="tag ok">On</span>':stTag(x.status)}</td><td>${acts}</td></tr>`;}).join('');}
+$('aRows').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='remove'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return;}
+ const j=await api(`/api/admin/makers/${encodeURIComponent(b.dataset.e)}/${a}`,{});if(j.error)return toast(j.error);toast('Done');loadMakers();loadAudit();};
+$('invForm').onsubmit=async e=>{e.preventDefault();if(!isOwner())return toast('Only owners can invite makers.');
+ const m=$('invEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){toast('Enter a valid email');$('invEmail').focus();return;}
+ const j=await api('/api/admin/makers/invite',{email:m,role:$('invRole').value});if(j.error)return toast(j.error);
+ $('invOut').innerHTML=`Send this one-time link to <b>${esc(m)}</b> yourself (it works for 7 days):<br><input readonly value="${esc(j.link)}" onclick="this.select()" style="width:100%;margin-top:6px">`;$('invOut').hidden=false;
+ $('invEmail').value='';loadMakers();loadAudit();};
+
+/* sessions + audit */
+async function loadSess(){const j=await api('/api/admin/sessions');
+ const rows=[...(j.makers||[]).map(m=>({k:'m',id:m.email,n:m.name,d:'Admin · '+m.role,t:m.last_login})),...(j.users||[]).map(u=>({k:'u',id:u.username,n:u.name,d:'User · '+u.username,t:u.last_login}))].sort((a,b)=>b.t-a.t);
+ $('sess').innerHTML=rows.map(s=>`<li><time>${when(s.t)}</time><div class="w"><b>${esc(s.n)}</b><span>${esc(s.d)}</span></div><div class="act">${s.k==='u'||isOwner()?`<button class="no" data-k="${s.k}" data-id="${esc(s.id)}">Sign out</button>`:''}</div></li>`).join('')||'<li class="note">Nobody in the last 30 days.</li>';}
+$('sess').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ const url=b.dataset.k==='u'?`/api/admin/users/${encodeURIComponent(b.dataset.id)}/signout`:`/api/admin/makers/${encodeURIComponent(b.dataset.id)}/signout`;
+ const j=await api(url,{});if(j.error)return toast(j.error);toast('Signed out everywhere');loadSess();loadAudit();};
+async function loadAudit(){const j=await api('/api/admin/audit');
+ $('audit').innerHTML=(j.audit||[]).map(a=>`<tr><td>${when(a.ts)}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}${a.detail?': '+esc(a.detail):''}</td></tr>`).join('')||'<tr><td colspan="3" class="note">Nothing yet.</td></tr>';}
+
+/* devices */
+async function loadDevices(){const j=await api('/api/admin/devices');if(j.error)return;const L=j.live,d=L.device,ds=j.device_settings,now=L.now;
+ const ago=ts=>ts?Math.max(0,Math.round(now-ts))+' s ago':'—';
+ const rows=[
+  ['Lamp ESP32',d.connected?(d.via==='wifi'?'Wi-Fi · ':'USB · ')+(d.port||''):(ds.via==='wifi'?'Wi-Fi (set up)':'USB (set up)'),d.connected?'active':'offline',d.connected?ago(d.last_seen):(d.error||'—')],
+  ['Bottom camera (main)',ds.bottom_url?'Wi-Fi stream':'Not set',L.monitor&&L.camera.active==='bottom'?'active':L.monitor?'standby':'offline',L.monitor?'camera monitor running':'monitor not running'],
+  ['Top camera (backup)',ds.top_url?'Wi-Fi stream':'Not set',L.monitor&&L.camera.active==='top'?'active':L.monitor?'standby':'offline',ds.auto_switch!==false?'takes over when bottom is blocked':'auto switch off'],
+ ];
+ if(j.mode==='cloud')rows.push(['OptiLamp laptop','Internet',L.laptop?'active':'offline',L.laptop?'syncing every second':'not connected']);
+ else rows.push(['Live site sync',j.cloud_url||'Not set up',j.cloud&&j.cloud.ok?'active':j.cloud_url?'offline':'off',j.cloud?(j.cloud.ok?'last sync '+ago(j.cloud.last):(j.cloud.error||'waiting')):'add the live site address in .env']);
+ const tag=s=>`<span class="tag ${s==='active'?'ok':s==='standby'?'warn':s==='off'?'':'bad'}">${s[0].toUpperCase()+s.slice(1)}</span>`;
+ $('dRows').innerHTML=rows.map(r=>`<tr><td><b style="color:var(--head)">${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${tag(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');}
+
+/* settings switches */
+const MAP={s1:'admin_2fa',s2:'require_approval',m1:'maintenance',m2:'signups_open',m3:'search_visible'};
+const LMAP={l1:'tour',l2:'help',l3:'connect',l4:'announce',l5:'loader'};
+function paintSettings(){
+ Object.entries(MAP).forEach(([id,k])=>$(id).checked=!!S[k]);
+ Object.entries(LMAP).forEach(([id,k])=>$(id).checked=S.lumi[k]!==false);
+ $('s3').value=String(S.lockout_tries);$('s4').value=String(S.remember_days);$('s5').value=String(S.min_password);
+ $('seoT').value=S.seo_title;$('seoD').value=S.seo_desc;$('curVer').textContent='Live: '+S.lumi.version;
+ const v=String(S.lumi.version).split('.');$('nVer').value=v.length>1?v[0]+'.'+(+v[v.length-1]+1):S.lumi.version+'.1';
+ if(S.lumi.news&&S.lumi.news.length)$('nTxt').value=S.lumi.news.join('\n');prev();showTip();
+ document.querySelectorAll('#console input,#console select,#console textarea,#console .btn').forEach(el=>{if(el.closest('#p-users')||el.id==='out'||el.id==='uSearch')return;el.disabled=!canEdit()||(el.closest('#p-access')&&!isOwner())||(['s1','s2','s3','s4','s5'].includes(el.id)&&!isOwner());});
+}
+async function saveSet(obj,msg){const j=await api('/api/admin/settings',obj);if(j.error){toast(j.error);return loadAll();}toast(msg);loadAudit();const st=await api('/api/admin/settings');S=st.settings;}
+Object.entries(MAP).forEach(([id,k])=>$(id).onchange=e=>saveSet({[k]:e.target.checked},$(id).closest('.line').querySelector('b').textContent+(e.target.checked?' on':' off')));
+Object.entries(LMAP).forEach(([id,k])=>$(id).onchange=e=>saveSet({lumi:{[k]:e.target.checked}},$(id).closest('.line').querySelector('b').textContent+(e.target.checked?' on':' off')));
+$('s3').onchange=e=>saveSet({lockout_tries:+e.target.value},'Lock after '+e.target.value+' tries');
+$('s4').onchange=e=>saveSet({remember_days:+e.target.value},'Keep signed in for '+e.target.value+' days');
+$('s5').onchange=e=>saveSet({min_password:+e.target.value},'Minimum password length '+e.target.value);
+$('seoSave').onclick=()=>saveSet({seo_title:$('seoT').value,seo_desc:$('seoD').value},'Search listing saved');
+$('lReset').onclick=async()=>{const j=await api('/api/admin/lumi/reset-tour',{});toast(j.error||'Lumi will show the tour again to everyone');loadAudit();};
+
+/* Lumi announcement + tips */
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function prev(){const lines=$('nTxt').value.split('\n').filter(Boolean);$('bPrev').innerHTML=`<div class="nm">Lumi</div><b>OptiLamp ${esc($('nVer').value)} is here!</b> ${lines.map(l=>md(l)).join('. ')}${lines.length?'.':''}`;}
+$('nVer').oninput=prev;$('nTxt').oninput=prev;
+$('announce').onclick=async()=>{const j=await api('/api/admin/lumi/announce',{version:$('nVer').value,items:$('nTxt').value.split('\n')});
+ if(j.error)return toast(j.error);$('curVer').textContent='Live: '+$('nVer').value;toast('Announced '+$('nVer').value+'. Lumi tells each user once.');loadAudit();const st=await api('/api/admin/settings');S=st.settings;};
+const DEFAULT_TIPS={dashboard:'This is your **live camera**. Auto uses the bottom camera and switches to the top one if something blocks it.',live:'The full camera view. Press **Record clip** to save evidence, or **Calibrate** for better accuracy.',lamp:'Big button for **on and off**. Use the slider or the quick steps for **brightness**.',analytics:'How alert you were across this session. Above the red line means **drowsy**.',history:'Every session you have run, newest first.',alerts:'Filter **major** and **minor** events. Major ones keep a **short clip**.',settings:'Connect the lamp by **USB** or **Wi-Fi**, and choose what gets saved.',mobile:'Your **phone app**. Install it from the browser, no store needed.'};
+function showTip(){const p=$('tipPage').value;$('tipTxt').value=(S&&S.lumi.tips&&S.lumi.tips[p])||DEFAULT_TIPS[p]||'';}
+$('tipPage').onchange=showTip;
+$('tipSave').onclick=async()=>{const p=$('tipPage').value,t=$('tipTxt').value.trim();const j=await api('/api/admin/lumi/tip',{page:p,text:t===DEFAULT_TIPS[p]?'':t});
+ toast(j.error||'Saved Lumi\'s tip for '+$('tipPage').selectedOptions[0].text);const st=await api('/api/admin/settings');S=st.settings;loadAudit();};
+
+/* ---------- nav + loader ---------- */
+const P=[['overview','Overview','<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'],
+ ['users','Users','<circle cx="9" cy="7" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/>'],
+ ['access','Admin access','<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>'],
+ ['lumi','Lumi','<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>'],
+ ['security','Security','<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'],
+ ['devices','Devices','<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3"/>'],
+ ['site','Site settings','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>']];
+$('nav').innerHTML='<span class="g">Admin</span>'+P.map(([k,t,i])=>`<a href="#${k}" data-p="${k}"><svg class="i" viewBox="0 0 24 24">${i}</svg>${t}</a>`).join('');
+/* ---------- Lumi loader: Lumi trots in, then a slow long jump off the side of the page ---------- */
+const L={on:false,t0:0,dust:[],jumped:false};
+const DUR=1.7;
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+function ldFrame(ts){
+ if(!L.on)return;
+ const c=$('ldC'),st=c.parentNode,dpr=Math.min(2,devicePixelRatio||1);
+ const W=st.clientWidth,H=st.clientHeight;
+ if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
+ const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+ const t=(performance.now()-L.t0)/1000,g=Math.round(H*.6); // ground line
+ x.strokeStyle='rgba(94,90,84,.5)';x.lineWidth=3;x.setLineDash([22,10]);x.beginPath();x.moveTo(0,g);x.lineTo(W*.42,g);x.stroke();x.setLineDash([]);
+ const lw=54,lh=68,start=-lw,take=W*.3,endX=W-lw*.2,endY=H+lh; // lands past the bottom-right corner
+ let lx,by=g,rot=0,sx=1,sy=1;
+ if(t<.45){ // trot in with small hops
+  const p=t/.45;lx=start+(take-start)*p;by=g-Math.abs(Math.sin(p*Math.PI*3))*7;rot=6;
+ }else if(t<.62){ // crouch before the jump
+  const p=(t-.45)/.17;lx=take;sy=1-.18*Math.sin(p*Math.PI/2);sx=1+.12*Math.sin(p*Math.PI/2);rot=-4*p;
+  if(!L.jumped&&p>.8){L.jumped=true;for(let i=0;i<8;i++)L.dust.push({x:take+lw/2+(Math.random()*30-15),y:g-3,r:3+Math.random()*3,a:.55,vx:-1.2-Math.random()*1.8,vy:-.3-Math.random()*.5});}
+ }else{ // one big jump: high over the page, then down and out of the bottom-right corner
+  const p=Math.min(1,(t-.62)/(DUR-.62)),e=ease(p);
+  lx=take+(endX-take)*e;
+  by=g+(endY-g)*e*e-Math.sin(p*Math.PI)*H*.5;
+  rot=-10+40*p;sx=p<.1?.94+.6*p:1;sy=p<.1?1.12-1.2*p:1;
+ }
+ const air=Math.max(0,g-by);
+ if(lx<W*.45){const sh=Math.max(.15,1-air/160);x.fillStyle=`rgba(20,20,19,${.16*sh})`;x.beginPath();x.ellipse(Math.min(lx+lw/2,W*.42),g+2,17*sh,4*sh,0,0,7);x.fill();}
+ L.dust.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.r+=.3;d.a-=.012;});L.dust=L.dust.filter(d=>d.a>0);
+ L.dust.forEach(d=>{x.fillStyle=`rgba(168,163,154,${d.a})`;x.beginPath();x.arc(d.x,d.y,d.r,0,7);x.fill();});
+ const el=$('ldL');el.style.left=lx+'px';el.style.top=(by-lh)+'px';
+ el.style.transform=`rotate(${rot}deg) scale(${sx},${sy})`;
+ if(t<DUR+.1)requestAnimationFrame(ldFrame);
+}
+
+
+let cur=null,busy=false;
+function go(p,anim){
+ if(!P.some(x=>x[0]===p))p='overview';if(p===cur)return;
+ const swap=()=>{cur=p;document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));$('tTitle').textContent=P.find(x=>x[0]===p)[1];scrollTo(0,0);
+  if(p==='devices')loadDevices();if(p==='overview')refreshOverview();if(p==='security'){loadSess();loadAudit();}if(p==='users')loadUsers();
+  document.dispatchEvent(new CustomEvent('page',{detail:p}));};
+ if(!anim||busy||(S&&S.lumi.loader===false)){swap();return;}
+ busy=true;$('ldT').textContent='Lumi is opening '+P.find(x=>x[0]===p)[1].toLowerCase()+'…';
+ $('ld').classList.add('on');
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){L.on=true;L.jumped=false;L.dust=[];L.t0=performance.now();requestAnimationFrame(ldFrame);}
+ setTimeout(swap,900);setTimeout(()=>{$('ld').classList.remove('on');setTimeout(()=>{L.on=false;busy=false;},250);},1800);
+}
+addEventListener('hashchange',()=>{if(!$('console').hidden)go(location.hash.slice(1),true);});
+setInterval(()=>{if($('console').hidden||document.hidden)return;if(cur==='devices')loadDevices();if(cur==='overview')refreshOverview();},5000);
+
+/* ---------- Lumi for admins ---------- */
+const HELP={
+ overview:[{target:'#pendList',text:'People <b>waiting for approval</b> show up here. Approve or decline in one tap.'}],
+ users:[{target:'#uRows',text:'Approve, <b>block</b>, unblock, <b>reset a password</b>, sign someone out, or remove them. Removing asks you twice.'}],
+ access:[{target:'#invForm',text:'Only <b>Owners</b> can give admin access. Invite someone here and send them the link; they must set up 2-step sign-in.'}],
+ lumi:[{target:'#announce',text:'Type the new version and what\'s new, then <b>Announce</b>. I\'ll tell every user once, on the website and the app.'},{target:'#tipTxt',text:'Rewrite any of my <b>tips</b> here. I\'ll say it your way.'}],
+ security:[{target:'#s1',text:'Keep <b>2-step sign-in</b> on for admins. Every action is saved in the <b>activity log</b>.'}],
+ devices:[{target:'#dRows',text:'The lamp, both cameras and the laptop link, and whether each one is talking to OptiLamp right now.'}],
+ site:[{target:'#m1',text:'<b>Maintenance mode</b> shows users a "back soon" page while you work. Admin pages are never shown to search engines.'}]};
+let lumi=null;const steps=[];
+function startLumi(){
+ if(lumi)return;
+ let seen=false;try{seen=localStorage.getItem('optilamp.admin.tour')==='1';}catch(e){}
+ const TOUR=[{target:null,text:'Welcome to the <b>admin console</b>! I\'m Lumi. Only authorised makers get in here.'},{target:'#nav',text:'From here you control <b>users</b>, <b>admin access</b>, <b>me</b>, <b>security</b>, <b>devices</b> and the <b>whole site</b>.'},...HELP.overview,{target:null,text:'Tap me on any page and I\'ll explain it.'}];
+ steps.push(...(seen?HELP[cur]:TOUR));
+ lumi=Lumi.start(steps,seen?{mini:true}:{delay:700,onClose:()=>{try{localStorage.setItem('optilamp.admin.tour','1');}catch(e){}}});
+ document.addEventListener('page',e=>{if(!lumi||(lumi.open&&!seen))return;steps.splice(0,steps.length,...HELP[e.detail]);if(lumi.open)lumi.go(0);});
+}
+$('out').onclick=async()=>{await api('/api/admin/logout',{});location.hash='';location.reload();};
+
+/* ---------- start ---------- */
+if(PAGE.maker)enter();
+else if(PAGE.join){showGate('joinForm');$('jEmail').textContent=PAGE.join_email;loadSecret('jQr','jKey',PAGE.join_email);}
+else if(PAGE.setup&&PAGE.setup_allowed){showGate('setupForm');loadSecret('suQr','suKey','owner');}
+else if(PAGE.setup){showGate('setupLocal');}
+else showGate('gateForm');
+}
+</script>
+
+</body>
+</html>

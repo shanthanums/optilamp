@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141413">
+<title>OptiLamp</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/static/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OptiLamp">
+<meta name="mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/lumi.css?v={{ asset_v }}">
+<script>window.OPTILAMP={{ OPTILAMP }};</script>{% if demo %}<script>document.documentElement.classList.add("demo")</script>{% endif %}
+<style>
+:root{--bg:#F9F8F5;--card:#fff;--line:#E8E5DF;--ink:#22201D;--head:#141413;--mute:#7A7670;--chip:#EFECE6;--amber:#E59819;--amberS:#FDF3E1;--em:#10B981;--sage:#EBF4EE;--sageT:#1E6847;--red:#E11D48;--redS:#FDECEF}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 8px;display:flex;align-items:center;justify-content:space-between}
+header b{font:700 20px 'Space Grotesk',sans-serif;color:var(--head)}
+.conn{font-size:12px;color:var(--sageT);background:var(--sage);border-radius:999px;padding:4px 10px;font-weight:600}
+.views{flex:1;position:relative;overflow:hidden}
+.view::-webkit-scrollbar{display:none}
+.view{scrollbar-width:none;position:absolute;inset:0;overflow-y:auto;padding:6px 16px 24px;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s;will-change:transform}
+.view.off{transform:translateX(24px);opacity:0;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.hero{display:grid;justify-items:center;gap:14px;padding:22px 16px}
+.pow{width:132px;height:132px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--mute);transition:background .25s,box-shadow .25s,color .25s,transform .12s}
+.pow:active{transform:scale(.96)}
+.pow svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.pow.on{background:var(--amber);color:#1a1204;border-color:var(--amber);box-shadow:0 0 0 10px var(--amberS),0 12px 34px rgba(229,152,25,.4)}
+.big{font:700 34px/1 'Space Grotesk',sans-serif;color:var(--head)}
+.mute{color:var(--mute);font-size:13px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--amber) var(--p,70%),var(--line) var(--p,70%));margin:16px 0 8px;touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--amber);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--amber)}
+input[type=range]:disabled{opacity:.4}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.steps button{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;font-weight:600;font-size:13px}
+.steps button.on{border-color:var(--amber);background:var(--amberS);color:#A86A06}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .card{margin:0}
+.two small{display:block;color:var(--mute);font-size:12px}.two b{font-size:16px;color:var(--head)}
+.state{border-radius:18px;padding:14px 16px;background:var(--sage);color:var(--sageT);margin-bottom:12px}
+.state.bad{background:var(--redS);color:var(--red)}
+.state b{display:block;font:700 22px 'Space Grotesk',sans-serif}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0}
+li time{font-size:12px;color:var(--mute);flex:none;font-variant-numeric:tabular-nums}
+li b{display:block;font-size:14px;color:var(--head)}li span{font-size:12px;color:var(--mute)}
+.tag{margin-left:auto;font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--chip);color:var(--mute)}
+.tag.bad{background:var(--redS);color:var(--red)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:rgba(255,255,255,.92);backdrop-filter:blur(10px);padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);min-height:50px;border-radius:12px}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--head)}
+nav button.on svg{stroke:var(--amber)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#141413;color:#fff;font-size:13px;border-radius:999px;padding:8px 14px;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.line{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.line:last-child{border:0}
+@media (prefers-reduced-motion:reduce){.view,.pow,.toast{transition:none}}
+
+/* Lumi sits above the tab bar in the app */
+.lumi{bottom:84px!important;right:10px!important}
+.lumi.top{top:60px!important;bottom:auto!important}
+.lumi-bubble{max-width:calc(100vw - 90px)!important}
+
+#finger{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(20,20,19,.22);border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;z-index:99;pointer-events:none;transition:left .7s cubic-bezier(.4,0,.2,1),top .7s cubic-bezier(.4,0,.2,1),opacity .3s,transform .15s}
+#finger.tap{transform:scale(.75);background:rgba(229,152,25,.45)}
+.demo body,.demo *{pointer-events:none!important}
+</style>
+</head>
+<body>
+<header><b>OptiLamp</b><span class="conn" id="conn">{{ "● Lamp connected" if demo else "● Connecting…" }}</span></header>
+<div class="views">
+ <section class="view" id="v-home">
+  <div class="card hero">
+   <button class="pow on" id="pow" aria-label="Lamp on or off"><svg viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></button>
+   <div style="text-align:center"><div class="big" id="val">70%</div><div class="mute" id="sub">Lamp is on</div></div>
+  </div>
+  <div class="card">
+   <div class="row"><b style="color:var(--head)">Brightness</b><span class="mute" id="val2">70%</span></div>
+   <input type="range" id="b" min="0" max="100" value="70" aria-label="Brightness">
+   <div class="steps" id="steps"><button data-v="25">25%</button><button data-v="50">50%</button><button data-v="75">75%</button><button data-v="100">100%</button></div>
+  </div>
+  <div class="state" id="st"><span style="font-size:12px;font-weight:600">Right now</span><b id="stb">Concentrating</b><span id="sts" style="font-size:13px">Reading, eyes open</span></div>
+  <div class="two"><div class="card"><small>Desk light</small><b id="lux">430 lux</b></div><div class="card"><small>Focus today</small><b id="foc">72%</b></div></div>
+ </section>
+ <section class="view off" id="v-events">
+  <div class="card"><b style="color:var(--head)">Events</b><ul id="ev"></ul></div>
+ </section>
+ <section class="view off" id="v-device">
+  <div class="card">
+   <div class="line"><span>Lamp ESP32</span><b id="dEsp" style="color:var(--sageT)">Connected</b></div>
+   <div class="line"><span>Connected through</span><span class="mute" id="dVia">Laptop · USB</span></div>
+   <div class="line"><span>Camera</span><b id="dCam" style="color:var(--sageT)">Live</b></div>
+   <div class="line"><span>Signed in as</span><span class="mute" id="dWho">{{ user.name if not demo else 'You' }}</span></div>
+   {% if not demo %}<div class="line"><span>Full dashboard</span><a href="/dashboard" style="color:var(--amber);font-weight:600">Open</a></div>
+   <div class="line"><span></span><button id="out" style="border:0;background:none;color:var(--red);font:600 14px Inter;padding:0">Sign out</button></div>{% endif %}
+  </div>
+  <p class="mute" style="padding:0 4px">Installed from the browser. It reconnects by itself when you come back online.</p>
+ </section>
+</div>
+<nav id="nav">
+ <button class="on" data-v="home"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Lamp</button>
+ <button data-v="events"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Events</button>
+ <button data-v="device"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3"/></svg>Device</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div id="finger" aria-hidden="true"></div>
+{% if demo %}<script>
+{
+const $=id=>document.getElementById(id);
+const S={on:true,b:70};
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1300);};
+function paint(){
+ $('pow').classList.toggle('on',S.on);$('val').textContent=S.on?S.b+'%':'Off';$('sub').textContent=S.on?'Lamp is on':'Lamp is off';
+ $('val2').textContent=S.b+'%';$('b').value=S.b;$('b').style.setProperty('--p',S.b+'%');$('b').disabled=!S.on;
+ document.querySelectorAll('#steps button').forEach(x=>x.classList.toggle('on',+x.dataset.v===S.b));
+
+}
+$('pow').onclick=()=>{S.on=!S.on;paint();toast(S.on?'Lamp on':'Lamp off');};
+let raf=0;$('b').oninput=e=>{S.b=+e.target.value;cancelAnimationFrame(raf);raf=requestAnimationFrame(paint);};
+$('b').onchange=()=>toast('Brightness '+S.b+'%');
+$('steps').onclick=e=>{const x=e.target.closest('button');if(!x||!S.on)return;S.b=+x.dataset.v;paint();toast('Brightness '+S.b+'%');};
+$('nav').onclick=e=>{const x=e.target.closest('button');if(!x)return;
+ document.querySelectorAll('#nav button').forEach(n=>n.classList.toggle('on',n===x));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('off',v.id!=='v-'+x.dataset.v));};
+const EV=[['14:02:05','Away from desk','no face',0],['14:01:44','Yawn','count 4',0],['14:01:20','Drowsy','eyes closed 31% of 30 s',1],['14:00:58','Phone in hand','10 s clip saved',1],['14:00:40','Started writing','activity',0],['14:00:04','Started reading','activity',0]];
+$('ev').innerHTML=EV.map(e=>`<li><time>${e[0]}</time><div><b>${e[1]}</b><span>${e[2]}</span></div><span class="tag ${e[3]?'bad':''}">${e[3]?'Major':'Minor'}</span></li>`).join('');
+const states=[['Concentrating','Reading, eyes open',0],['Concentrating','Writing, eyes open',0],['Drowsy','Eyes closing often',1],['Awake','No activity',0]];let si=0;
+setInterval(()=>{si=(si+1)%states.length;const s=states[si];$('stb').textContent=s[0];$('sts').textContent=s[1];$('st').className='state'+(s[2]?' bad':'');
+ $('lux').textContent=Math.round((S.on?140+S.b*4.2:140)+Math.random()*20-10)+' lux';},3000);
+paint();
+}
+</script>{% else %}<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ACT=['No activity','Reading','Writing','Using phone','Head down'];
+const api=(url,body)=>fetch(url,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ .then(r=>{if(r.status===401){location.href='/';throw 0;}return r.json();});
+const S={on:false,b:70};let touchT=0,LV=null,after=0,rows=[],evRev=0;
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1300);};
+function paint(buzz){
+ $('pow').classList.toggle('on',S.on);$('val').textContent=S.on?S.b+'%':'Off';$('sub').textContent=S.on?'Lamp is on':'Lamp is off';
+ $('val2').textContent=S.b+'%';$('b').value=S.b;$('b').style.setProperty('--p',S.b+'%');$('b').disabled=!S.on;
+ document.querySelectorAll('#steps button').forEach(x=>x.classList.toggle('on',+x.dataset.v===S.b));
+ if(buzz&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+}
+const send=()=>{touchT=Date.now();api('/api/lamp',{on:S.on,b:S.b}).then(()=>{touchT=Date.now();}).catch(()=>toast('Could not reach OptiLamp'));};
+$('pow').onclick=()=>{S.on=!S.on;paint(true);toast(S.on?'Lamp on':'Lamp off');send();};
+let raf=0;$('b').oninput=e=>{touchT=Date.now();S.b=+e.target.value;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>paint());};
+$('b').onchange=()=>{toast('Brightness '+S.b+'%');send();};
+$('steps').onclick=e=>{const x=e.target.closest('button');if(!x||!S.on)return;S.b=+x.dataset.v;paint(true);toast('Brightness '+S.b+'%');send();};
+$('nav').onclick=e=>{const x=e.target.closest('button');if(!x)return;
+ document.querySelectorAll('#nav button').forEach(n=>n.classList.toggle('on',n===x));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('off',v.id!=='v-'+x.dataset.v));};
+const out=$('out');if(out)out.onclick=async()=>{await api('/api/auth/logout',{}).catch(()=>{});location.href='/';};
+async function loadEvents(){const j=await api('/api/events?limit=40');
+ $('ev').innerHTML=j.events.map(e=>`<li><time>${esc(e.time)}</time><div><b>${esc(e.name)}</b><span>${esc(e.value)}</span></div><span class="tag ${e.level==='major'?'bad':''}">${e.level==='major'?'Major':'Minor'}</span></li>`).join('')||'<li><div><span>No events yet.</span></div></li>';}
+async function poll(){
+ try{
+  const j=await api('/api/live?after='+after);LV=j.live;
+  if(LV.reset)rows=[];
+  for(const r of j.rows){after=r[0];rows.push(r);}if(rows.length>4*3600)rows=rows.slice(-4*3600);
+  if(Date.now()-touchT>2500){S.on=!!LV.lamp.on;S.b=+LV.lamp.b;paint();}
+  const d=LV.device,laptop=LV.laptop!==false;
+  const ok=laptop&&d.connected;
+  $('conn').textContent=!laptop?'● Laptop offline':ok?'● Lamp connected':'● Lamp offline';$('conn').style.color=ok?'':'var(--red)';
+  $('dEsp').textContent=d.connected?'Connected':'Not connected';$('dEsp').style.color=d.connected?'var(--sageT)':'var(--red)';
+  $('dVia').textContent=!laptop?'Laptop offline':d.connected?'Laptop · '+(d.via==='wifi'?'Wi-Fi':'USB'):'—';
+  $('dCam').textContent=LV.monitor?(LV.camera.active==='top'?'Top camera':'Bottom camera'):'Not running';$('dCam').style.color=LV.monitor?'var(--sageT)':'var(--mute)';
+  const r=LV.reading;
+  if(r){const [,,s,yw,,a,conc,ear]=r;
+   $('stb').textContent=s===2?'Away':s===1?'Drowsy':a===3?'On phone':conc?'Concentrating':'Awake';
+   $('sts').textContent=s===2?'No face in view':`${ACT[a]}, eyes ${ear<0.21?'closed':'open'}${yw?', yawning':''}`;
+   $('st').className='state'+(s===1||a===3?' bad':'');}
+  else{$('stb').textContent='Not tracking';$('sts').textContent=laptop?'Camera monitor is not running':'The OptiLamp laptop is offline';$('st').className='state';}
+  $('lux').textContent=LV.lux==null?'—':LV.lux+' lux';
+  $('foc').textContent=rows.length?Math.round(rows.filter(x=>x[6]).length/rows.length*100)+'%':'—';
+  if(LV.events_rev!==evRev){evRev=LV.events_rev;loadEvents();}
+ }catch(e){$('conn').textContent='● Reconnecting…';$('conn').style.color='var(--red)';}
+ setTimeout(poll,document.hidden?5000:1500);
+}
+$('foc').previousElementSibling.textContent='Focus this session';
+paint();poll();
+}
+</script>{% endif %}
+<script src="/static/js/lumi.js?v={{ asset_v }}"></script>
+<script>
+(() => {
+  if ({{ 'true' if demo else 'false' }}) return;
+  const app = k => 'optilamp.app.' + k;
+  let seen = false; try { seen = localStorage.getItem(app('tour')) === '1'; } catch (e) { }
+  const HELP = {
+    home: [
+      { target: '#pow', text: 'Tap the big button to turn your <b>lamp on or off</b>.' },
+      { target: '#b', text: 'Slide to set <b>brightness</b>, or tap a quick step below it.' },
+      { target: '#st', text: 'This shows what the camera sees <b>right now</b>: concentrating, drowsy or away.' }],
+    events: [{ target: '#ev', text: 'Every event lands here. <b>Major</b> ones have a short clip on the website.' }],
+    device: [
+      { target: '#v-device .card', text: 'Lamp not responding? Check the <b>laptop is on</b> and OptiLamp is running there (<b>python app.py</b>), then that the ESP32 cable is plugged in.' }]
+  };
+  const TOUR = [
+    { target: null, text: 'Hi! I\'m <b>Lumi</b>. This is your OptiLamp app. Let me show you around.' },
+    ...HELP.home,
+    { target: '#nav', text: 'Use these tabs for <b>Events</b> and your <b>Device</b>. Tap me any time for help.' }];
+  const steps = seen ? [...HELP.home] : [...TOUR];
+  const lumi = Lumi.start(steps, seen ? { mini: true } : { delay: 700, onClose: () => { try { localStorage.setItem(app('tour'), '1'); } catch (e) { } } });
+  document.getElementById('nav').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (!seen && lumi.open) return;
+    steps.splice(0, steps.length, ...HELP[b.dataset.v]);
+    if (lumi.open) lumi.go(0);
+  });
+})();
+</script>
+<script>
+(() => {
+  if (!{{ 'true' if demo else 'false' }}) return;
+  const $ = id => document.getElementById(id), f = $('finger');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const at = el => { const r = (typeof el === 'string' ? document.querySelector(el) : el).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const move = async (el, dx = 0) => { const [x, y] = at(el); f.style.opacity = 1; f.style.left = (x + dx) + 'px'; f.style.top = y + 'px'; await wait(750); };
+  const tap = async el => { await move(el); f.classList.add('tap'); await wait(160); (typeof el === 'string' ? document.querySelector(el) : el).click(); f.classList.remove('tap'); await wait(450); };
+  const slide = async to => {
+    const b = $('b'), r = b.getBoundingClientRect();
+    const px = v => r.left + 14 + (r.width - 28) * v / 100;
+    f.style.left = px(+b.value) + 'px'; f.style.top = (r.top + r.height / 2) + 'px'; await wait(700);
+    f.classList.add('tap'); f.style.transition = 'left 1s linear,opacity .3s,transform .15s';
+    f.style.left = px(to) + 'px';
+    const from = +b.value, t0 = performance.now();
+    await new Promise(done => { const step = now => { const k = Math.min(1, (now - t0) / 1000); b.value = Math.round(from + (to - from) * k); b.dispatchEvent(new Event('input')); k < 1 ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); });
+    b.dispatchEvent(new Event('change')); f.classList.remove('tap'); f.style.transition = ''; await wait(400);
+  };
+  async function play() {
+    for (;;) {
+      if ($('pow').classList.contains('on')) $('pow').click();      // start with the lamp off
+      document.querySelector('#nav button[data-v=home]').click();
+      f.style.opacity = 0; await wait(1100);
+      await tap('#pow');                       // turn the lamp on
+      await slide(35); await slide(85);        // set brightness
+      await tap('#steps button[data-v="50"]'); // quick step
+      await move('#st'); await wait(1600);     // what the camera sees right now
+      await tap('#nav button[data-v=events]'); await wait(1800);
+      await tap('#nav button[data-v=device]'); await wait(1600);
+      await tap('#nav button[data-v=home]'); await wait(900);
+    }
+  }
+  setTimeout(play, 600);
+})();
+</script>
+{% if not demo %}<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { });</script>{% endif %}
+</body>
+</html>
